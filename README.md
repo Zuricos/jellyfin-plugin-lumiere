@@ -1,8 +1,6 @@
 <div align="center">
 
-<img src="Assets/Logo.png" alt="Logo" height="112px" />
-
-# Better Posters (Local Quality Fix)
+<img src="Assets/Catalog.png" alt="Better Posters (Local Quality Fix)" width="100%" />
 
 **Clean, studio-style posters for Jellyfin, with quality badges that match the file you actually have.**
 
