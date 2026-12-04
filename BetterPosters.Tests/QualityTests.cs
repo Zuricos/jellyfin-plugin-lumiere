@@ -281,6 +281,12 @@ public class QualityTests
         Assert.Null(ma.DolbyAudio);
         Assert.Equal("7.1", ma.Channels);
 
+        // any codec gives its channels (FLAC 5.1 has no format badge, but 5.1 shows)
+        var flac = Of(A("flac", null, 6));
+        Assert.Null(flac.Dts);
+        Assert.Null(flac.DolbyAudio);
+        Assert.Equal("5.1", flac.Channels);
+
         // off in the settings: not drawn
         var off = x.For(new BetterPosters.Configuration.PluginConfiguration { EnableDts = false });
         Assert.Null(off.Dts);

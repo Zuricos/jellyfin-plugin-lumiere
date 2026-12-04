@@ -577,7 +577,8 @@ public static class QualityBadgeRenderer
             parts.Add(new TextPart(q.Dts, Font(800, 11 * s), 0.03f));
         }
 
-        if (q.Channels is not null && (q.DolbyAudio is not null || q.Dts is not null || parts.Count > 0))
+        // any codec: a 5.1 FLAC, Opus or AAC track shows its channels too, just without an audio format badge
+        if (q.Channels is not null)
         {
             parts.Add(new TextPart(q.Channels, Font(700, 8 * s), 0.02f));
         }
