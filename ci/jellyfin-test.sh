@@ -85,8 +85,8 @@ if [ "$MODE" = repo ]; then
     curl -sS "$SRC" | head -c 400; echo; sudo journalctl -u jellyfin --no-pager | grep -i "repositor\|manifest\|package" | tail -20; exit 1
   fi
   echo "newest in catalog: $VER" | tee "$OUT/install.txt"
-  api POST "/Packages/Installed/Better%20Posters%20(Local%20Quality%20Fix)?assemblyGuid=$GUID&version=$VER" >/dev/null
-  for i in $(seq 1 60); do ls $PLUG 2>/dev/null | grep -qi "Better" && break; sleep 2; done
+  api POST "/Packages/Installed/Lumi%C3%A8re?assemblyGuid=$GUID&version=$VER" >/dev/null
+  for i in $(seq 1 60); do ls $PLUG 2>/dev/null | grep -qiE "Lumi|Better" && break; sleep 2; done
   ls -la $PLUG | tee -a "$OUT/install.txt"
   sudo systemctl restart jellyfin; sleep 3; start
 fi
