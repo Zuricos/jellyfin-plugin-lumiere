@@ -9,6 +9,14 @@
         "imageUrl": "https://raw.githubusercontent.com/ushereats/jellyfin-plugin-lumiere/main/Assets/Catalog.png",
         "versions": [
             {
+                "version": "1.1.48.0",
+                "changelog": "\n### Added\n- **3D badge**: 3D movies get a 3D chip next to the resolution. It uses Jellyfin's own 3D format (from tags like 3D, HSBS, HOU or MVC in the file name, or set by hand in Edit metadata).\n- **Badge style** setting: Flat (the original look, still the default), Metallic (chrome Dolby and HDR, raised gold chip) and Glass (the badges on a frosted glass plate). The live preview shows it.\n\n### Fixed\n- Servers that had the plugin from before the rename (\"Better Posters (Local Quality Fix)\") kept switching between the old and new version on every restart. The leftover old copy is now removed by itself after one restart.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.48/lumiere_1.1.48.0.zip",
+                "checksum": "5556aa47eb528cb225d85cd9af3dfc5c",
+                "timestamp": "2026-12-04T09:07:44Z"
+            },
+            {
                 "version": "1.1.45.0",
                 "changelog": "\n### Added\n- **Live preview** on the settings page: one of your movies made with the settings as they are on the page, updated as you change them (nothing is saved until you press Save). \"Try another movie\" shows a different one.\n- **Always-on coverage** on the status card: how many of your titles have Lumi\u00e8re posters, e.g. \"1,240 of 1,312\".\n\n### Fixed\n- The status card no longer runs off the side of the screen on phones.",
                 "targetAbi": "12.0.0.0",
@@ -39,14 +47,6 @@
                 "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.37/better-posters-quality-fix_1.1.37.0.zip",
                 "checksum": "164add83b122c587b7ecb345a7ea5dbc",
                 "timestamp": "2026-11-07T14:49:47Z"
-            },
-            {
-                "version": "1.1.35.0",
-                "changelog": "\n### Changed\n- New titles get their poster a few seconds after Jellyfin has their details (was a fixed 20-second wait that could miss titles still being filled in; those are now checked again every few seconds for up to 5 minutes).\n",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.35/better-posters-quality-fix_1.1.35.0.zip",
-                "checksum": "f150fa60c1c1f6fd80f6f6505b7d1bcb",
-                "timestamp": "2026-11-01T21:01:56Z"
             }
         ]
     }
