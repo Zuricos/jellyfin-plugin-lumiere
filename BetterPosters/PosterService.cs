@@ -165,9 +165,24 @@ public sealed class PosterService : IDisposable
         return With3D(item, QualityInfo.FromStreams(_mediaSourceManager.GetMediaStreams(new MediaStreamQuery { ItemId = item.Id })));
     }
 
-    // a 3D file (Jellyfin's "3D format": from tags like 3D / HSBS / HOU / MVC in the file name, or set by hand)
+    // what only the file name / Jellyfin's item says: 3D (Jellyfin's "3D format", from tags like 3D / HSBS / HOU /
+    // MVC in the file name, or set by hand) and IMAX ("IMAX" in the file or folder name, or a version's name)
     private static QualityInfo? With3D(BaseItem item, QualityInfo? quality)
-        => quality is not null && item is Video { Video3DFormat: not null } ? quality with { ThreeD = true } : quality;
+    {
+        if (quality is null)
+        {
+            return null;
+        }
+
+        var threeD = item is Video { Video3DFormat: not null };
+        var imax = IsImax(item.Path) || (item is Video v && v.LocalAlternateVersions?.Any(IsImax) == true);
+        return threeD || imax ? quality with { ThreeD = threeD, Imax = imax } : quality;
+    }
+
+    // "IMAX" as its own word: "Dune (2021) {edition-IMAX}", "Oppenheimer.2023.IMAX.2160p" - not inside another word
+    internal static bool IsImax(string? path)
+        => !string.IsNullOrEmpty(path)
+        && System.Text.RegularExpressions.Regex.IsMatch(path, "(?<![A-Za-z])IMAX(?![A-Za-z])", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     /// <summary>
     /// Whether posters should be put on this title's library.

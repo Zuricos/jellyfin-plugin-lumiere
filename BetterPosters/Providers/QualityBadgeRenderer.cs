@@ -548,6 +548,12 @@ public static class QualityBadgeRenderer
             parts.Add(new TextPart(q.Hdr, Font(800, 11 * s), 0.02f));
         }
 
+        if (q.Imax)
+        {
+            // plain letters like HDR, in Lumière's own font (not IMAX's logo)
+            parts.Add(new TextPart("IMAX", Font(800, 11 * s), 0.06f));
+        }
+
         if (q.Resolution is not null)
         {
             parts.Add(new ChipPart(q.Resolution, s, poster, style));

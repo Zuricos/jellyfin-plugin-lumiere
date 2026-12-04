@@ -213,6 +213,9 @@ public class QualityTests
                 Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-3d.jpg"),
                 StudioPosterBuilder.Compose(art, logo, info, q with { ThreeD = true }, styled));
             File.WriteAllBytes(
+                Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-imax.jpg"),
+                StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("4K", "HDR", false, "ATMOS") { Imax = true }, styled));
+            File.WriteAllBytes(
                 Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + ".jpg"),
                 StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("4K", "HDR", false, "DIGITAL"), styled));
         }
@@ -233,6 +236,18 @@ public class QualityTests
         using var check = Image.Load<Rgba32>(withLogo);
         Assert.Equal(StudioPosterBuilder.Width, check.Width);
         Assert.Equal(StudioPosterBuilder.Height, check.Height);
+    }
+
+    [Theory]
+    [InlineData("/movies/Dune (2021) {edition-IMAX}/Dune.mkv", true)]
+    [InlineData("/movies/Oppenheimer.2023.IMAX.2160p.mkv", true)]
+    [InlineData("/movies/Avatar (2009)/Avatar - imax.mkv", true)]
+    [InlineData("/movies/Maximum Overdrive (1986)/x.mkv", false)]
+    [InlineData("/movies/Climax (2018)/Climax.mkv", false)]
+    [InlineData(null, false)]
+    public void Imax_FromName(string? path, bool expected)
+    {
+        Assert.Equal(expected, PosterService.IsImax(path));
     }
 
     [Fact]
