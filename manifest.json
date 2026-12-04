@@ -9,6 +9,14 @@
         "imageUrl": "https://raw.githubusercontent.com/ushereats/jellyfin-plugin-lumiere/main/Assets/Catalog.png",
         "versions": [
             {
+                "version": "1.1.57.0",
+                "changelog": "\n### Added\n- **DTS badge**: DTS:X, DTS-HD MA or DTS when that's the best audio track. The best track wins: Atmos, then DTS:X, DTS-HD MA, TrueHD, DTS, Dolby Digital Plus, Dolby Digital. On by default, with its own switch. Requested by @razorlikes in #7, thank you!\n- **Channels**: 7.1, 5.1, 2.0... next to the audio badge, from the best audio track. Off by default.\n- **Edition**: \"Extended Edition\", \"Director's Cut\", \"Final Cut\"... under the badges, from Jellyfin's `{edition-...}` tag or the file name. Off by default.\n\n### Changed\n- Dolby audio is named properly: **TrueHD**, **Digital+** (Dolby Digital Plus) and **Digital** (Dolby Digital) instead of \"Digital\" for all three. Posters with those tracks are redone on the next run.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.57/lumiere_1.1.57.0.zip",
+                "checksum": "6e898e9bd6cd3280cec5ae698b54db7f",
+                "timestamp": "2026-12-04T10:41:04Z"
+            },
+            {
                 "version": "1.1.55.0",
                 "changelog": "\n### Added\n- **IMAX badge**: IMAX versions get an IMAX mark next to the HDR / resolution badges, in all three badge styles. It comes from \"IMAX\" in the file, folder or version name (e.g. `Dune (2021) {edition-IMAX}`), since Jellyfin has no IMAX field. Requested by @kushal10 in #7, thank you!",
                 "targetAbi": "12.0.0.0",
@@ -39,14 +47,6 @@
                 "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.48/lumiere_1.1.48.0.zip",
                 "checksum": "5556aa47eb528cb225d85cd9af3dfc5c",
                 "timestamp": "2026-12-04T09:07:44Z"
-            },
-            {
-                "version": "1.1.45.0",
-                "changelog": "\n### Added\n- **Live preview** on the settings page: one of your movies made with the settings as they are on the page, updated as you change them (nothing is saved until you press Save). \"Try another movie\" shows a different one.\n- **Always-on coverage** on the status card: how many of your titles have Lumi\u00e8re posters, e.g. \"1,240 of 1,312\".\n\n### Fixed\n- The status card no longer runs off the side of the screen on phones.",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.45/lumiere_1.1.45.0.zip",
-                "checksum": "d2925ff5f5907efba1055af445ef21f1",
-                "timestamp": "2026-12-04T05:03:02Z"
             }
         ]
     }

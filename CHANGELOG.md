@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.57] - 2026-12-04
+
 ### Added
 - **DTS badge**: DTS:X, DTS-HD MA or DTS when that's the best audio track. The best track wins: Atmos, then DTS:X, DTS-HD MA, TrueHD, DTS, Dolby Digital Plus, Dolby Digital. On by default, with its own switch. Requested by @razorlikes in #7, thank you!
 - **Channels**: 7.1, 5.1, 2.0... next to the audio badge, from the best audio track. Off by default.
