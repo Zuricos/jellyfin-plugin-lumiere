@@ -1,0 +1,9 @@
+Dec 04 10:19:08 ip-10-0-142-34 jellyfin[3736]: [10:19:08] [INF] Loaded plugin: Lumière 1.1.55.0
+Dec 04 10:19:08 ip-10-0-142-34 jellyfin[3736]: [10:19:08] [INF] Daily trigger for Update Lumière posters set to fire at 2026-12-05 04:00:00.000 +00:00, which is 17:40:51.0999183 from now.
+Dec 04 10:19:18 ip-10-0-142-34 jellyfin[3736]: [10:19:18] [INF] Lumière: new poster for Season 1
+Dec 04 10:19:22 ip-10-0-142-34 jellyfin[3736]: [10:19:22] [INF] Lumière: new poster for Season 1
+Dec 04 10:19:23 ip-10-0-142-34 jellyfin[3736]: [10:19:23] [INF] Lumière: new poster for Breaking Bad
+Dec 04 10:19:23 ip-10-0-142-34 jellyfin[3736]: [10:19:23] [INF] Lumière: new poster for Inception
+Dec 04 10:19:25 ip-10-0-142-34 jellyfin[3736]: [10:19:25] [INF] Lumière: new poster for The Shawshank Redemption
+Dec 04 10:19:36 ip-10-0-142-34 jellyfin[3736]: [10:19:36] [INF] Lumière: 0 updated, 4 already up to date, 0 no poster found, 0 skipped, 0 failed (of 4)
+Dec 04 10:19:36 ip-10-0-142-34 jellyfin[3736]: [10:19:36] [INF] Update Lumière posters Completed after 0 minute(s) and 0 seconds
