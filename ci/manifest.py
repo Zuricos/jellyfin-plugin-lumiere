@@ -7,7 +7,7 @@ GUID = "066ff97a-0628-4d1d-b256-840f1e25f8df"
 m = json.load(open("manifest.json"))
 p = [x for x in m if x["guid"] == GUID][0]
 import os
-repo = os.environ.get("GITHUB_REPOSITORY", "ushereats/better-posters-quality-fix")
+repo = os.environ.get("GITHUB_REPOSITORY", "ushereats/jellyfin-plugin-lumiere")
 p["name"] = "Lumière"
 p["imageUrl"] = "https://raw.githubusercontent.com/%s/main/Assets/Catalog.png" % repo
 p["description"] = ("Lumière by ushereats: clean, studio-style posters for your whole library (TMDb artwork with the title's logo) "

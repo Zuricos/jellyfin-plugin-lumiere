@@ -4,10 +4,10 @@
 
 **Clean, studio-style posters for your whole Jellyfin library, with quality badges that match the file you actually have.**
 
-[![Release](https://img.shields.io/github/v/release/ushereats/better-posters-quality-fix?style=flat-square&logo=github&logoColor=F43F5E&label=Release&color=F43F5E)](https://github.com/ushereats/better-posters-quality-fix/releases/latest)
+[![Release](https://img.shields.io/github/v/release/ushereats/jellyfin-plugin-lumiere?style=flat-square&logo=github&logoColor=F43F5E&label=Release&color=F43F5E)](https://github.com/ushereats/jellyfin-plugin-lumiere/releases/latest)
 [![Jellyfin](https://img.shields.io/badge/Jellyfin-12.x-00A4DC?style=flat-square&logo=jellyfin&logoColor=00A4DC)](https://jellyfin.org)
-[![License](https://img.shields.io/github/license/ushereats/better-posters-quality-fix?style=flat-square&label=License&color=14B8A6)](./LICENSE.md)
-[![AI](https://img.shields.io/badge/AI-assisted-5786FE?style=flat-square&logo=anthropic&logoColor=5786FE)](https://github.com/ushereats/better-posters-quality-fix)
+[![License](https://img.shields.io/github/license/ushereats/jellyfin-plugin-lumiere?style=flat-square&label=License&color=14B8A6)](./LICENSE.md)
+[![AI](https://img.shields.io/badge/AI-assisted-5786FE?style=flat-square&logo=anthropic&logoColor=5786FE)](https://github.com/ushereats/jellyfin-plugin-lumiere)
 
 <img src="Assets/Posters.jpg" alt="Posters made by the plugin" width="100%" />
 
@@ -36,7 +36,7 @@ And the badges are true. Poster plugins like [Better Posters](https://github.com
 1. In Jellyfin, open **Dashboard → Plugins → Repositories** and add:
 
     ```text
-    https://raw.githubusercontent.com/ushereats/better-posters-quality-fix/main/manifest.json
+    https://raw.githubusercontent.com/ushereats/jellyfin-plugin-lumiere/main/manifest.json
     ```
 
 2. Open **Catalog**, install **Lumière** and restart Jellyfin.
@@ -48,7 +48,7 @@ That's it. New titles get their poster straight away, and the rest of your libra
 <details>
 <summary>Manual install</summary>
 
-1. Download the latest `lumiere_*.zip` from [Releases](https://github.com/ushereats/better-posters-quality-fix/releases/latest).
+1. Download the latest `lumiere_*.zip` from [Releases](https://github.com/ushereats/jellyfin-plugin-lumiere/releases/latest).
 2. Stop Jellyfin.
 3. Extract it into a `Lumiere` folder inside your Jellyfin `plugins` folder.
 4. Start Jellyfin.
