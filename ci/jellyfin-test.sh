@@ -115,7 +115,7 @@ for i in $(seq 1 120); do
 done
 api GET "/ScheduledTasks/$TASK" > "$OUT/task.json"
 [ "$MODE" = zip ] && { api GET "/BetterPosters/Status" | tee "$OUT/status.json"; echo; }
-sudo journalctl -u jellyfin --no-pager | grep -i "better posters" | tail -20 | tee "$OUT/log.txt"
+{ sudo journalctl -u jellyfin --no-pager | grep -iE "lumi.re|better posters" || true; } | tail -20 | tee "$OUT/log.txt"
 
 echo "== posters"
 api GET "/Items?userId=$UID_&Recursive=true&IncludeItemTypes=Movie,Series,Season,BoxSet&Fields=ProviderIds,MediaStreams" > "$OUT/items.json"
