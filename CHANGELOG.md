@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.43] - 2026-12-04
+
 ### Changed
 - **New name: Lumière** (by ushereats). Your settings, scheduled task and posters carry over; libraries that had the old name ticked as an image fetcher keep working.
 - New logo and plugin card.

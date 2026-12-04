@@ -9,6 +9,14 @@
         "imageUrl": "https://raw.githubusercontent.com/ushereats/better-posters-quality-fix/main/Assets/Catalog.png",
         "versions": [
             {
+                "version": "1.1.43.0",
+                "changelog": "\n### Changed\n- **New name: Lumi\u00e8re** (by ushereats). Your settings, scheduled task and posters carry over; libraries that had the old name ticked as an image fetcher keep working.\n- New logo and plugin card.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ushereats/better-posters-quality-fix/releases/download/1.1.43/lumiere_1.1.43.0.zip",
+                "checksum": "997ed7b667c6d6033b1780c7eee05c12",
+                "timestamp": "2026-12-04T04:29:45Z"
+            },
+            {
                 "version": "1.1.40.0",
                 "changelog": "\n### Changed\n- Cleaner release notes and plugin catalog history (each version now lists only its own changes). No change to how posters are made.",
                 "targetAbi": "12.0.0.0",
@@ -39,14 +47,6 @@
                 "sourceUrl": "https://github.com/ushereats/better-posters-quality-fix/releases/download/1.1.33/better-posters-quality-fix_1.1.33.0.zip",
                 "checksum": "eeb707de5e57db2bb8f32d854a3e4339",
                 "timestamp": "2026-11-01T15:12:05Z"
-            },
-            {
-                "version": "1.1.32.0",
-                "changelog": "\n### Added\n- **Season and collection posters** (studio style): each season gets its own TMDb artwork (or the show's) with the show's logo and \"Season 2\" in the info line; collections get their TMDb collection artwork with the name and the number of films. Quality badges come from the season's episodes / the collection's best film.\n- **Live progress** on the settings page: how far a run is, which title it's on, time left, and how many posters were made, already up to date, not found or failed.\n- **New settings page**: a status card with the Update / Replace buttons at the top, the style picked from cards, sections (Look, Badges, Updating, Advanced) you can jump between, only the options for the chosen style, and a save bar that shows up when something changed.\n\n### Changed\n- Artwork downloaded from TMDb is kept on the server, so rebuilding posters after a settings change downloads nothing again (unused files are cleared after 120 days, and the cache never grows past 4 GB).\n- TMDb's limits are respected: a few requests at a time, spaced out, and retried with growing waits when TMDb is busy or briefly down, so big libraries no longer end up with gaps.\n",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ushereats/better-posters-quality-fix/releases/download/1.1.32/better-posters-quality-fix_1.1.32.0.zip",
-                "checksum": "b3940e776ca1017a53709f1274cb76ed",
-                "timestamp": "2026-11-01T13:50:20Z"
             }
         ]
     }
