@@ -27,6 +27,16 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
     public bool ThreeD { get; init; }
 
     /// <summary>
+    /// Gets the audio languages (upper-case two-letter codes, in stream order).
+    /// </summary>
+    public IReadOnlyList<string> Audio { get; init; } = [];
+
+    /// <summary>
+    /// Gets the subtitle languages (upper-case two-letter codes, embedded and external).
+    /// </summary>
+    public IReadOnlyList<string> Subtitles { get; init; } = [];
+
+    /// <summary>
     /// Gets a value indicating whether there is anything to draw.
     /// </summary>
     public bool HasAnything => Resolution is not null || Hdr is not null || DolbyVision || DolbyAudio is not null || ThreeD;
@@ -74,7 +84,11 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
             }
         }
 
-        return new QualityInfo(resolution, hdr, dolbyVision, audio);
+        return new QualityInfo(resolution, hdr, dolbyVision, audio)
+        {
+            Audio = LanguageLine.Of(streams, MediaStreamType.Audio),
+            Subtitles = LanguageLine.Of(streams, MediaStreamType.Subtitle)
+        };
     }
 
     /// <summary>

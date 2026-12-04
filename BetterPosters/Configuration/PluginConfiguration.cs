@@ -141,7 +141,13 @@ public enum PosterLanguage
     /// <summary>
     /// Czech posters.
     /// </summary>
-    Czech
+    Czech,
+
+    /// <summary>
+    /// Each title's own original language (a Korean film gets its Korean logo), English when it has none.
+    /// btttr.cc posters use English.
+    /// </summary>
+    Original
 }
 
 /// <summary>
@@ -232,6 +238,17 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets how the quality badges look (Flat is the original look).
     /// </summary>
     public BadgeStyle BadgeStyle { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a row of audio and subtitle languages goes under the quality badges.
+    /// </summary>
+    public bool EnableLanguageBadges { get; set; }
+
+    /// <summary>
+    /// Gets or sets the languages to show (two-letter codes, comma separated, e.g. "en,fr"). Empty shows every
+    /// language (the first three, then "+N"). Languages not in the list are counted as "+N".
+    /// </summary>
+    public string BadgeLanguages { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets or sets how posters are made (Studio: built here from TMDb artwork; BetterPosters: btttr.cc's).

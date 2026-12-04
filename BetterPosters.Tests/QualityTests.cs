@@ -217,6 +217,19 @@ public class QualityTests
                 StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("4K", "HDR", false, "DIGITAL"), styled));
         }
 
+        // the language row, in every style
+        var withLangs = q with { Audio = ["EN", "FR", "JA", "DE"], Subtitles = ["EN", "ES"] };
+        foreach (var style in Enum.GetValues<BetterPosters.Configuration.BadgeStyle>())
+        {
+            var styled = new BetterPosters.Configuration.PluginConfiguration { EnableAgeRating = true, BadgeStyle = style, EnableLanguageBadges = true };
+            File.WriteAllBytes(
+                Path.Combine(outDir, "lang-" + style.ToString().ToLowerInvariant() + ".jpg"),
+                StudioPosterBuilder.Compose(art, logo, info, withLangs, styled));
+        }
+
+        var picked = new BetterPosters.Configuration.PluginConfiguration { EnableLanguageBadges = true, BadgeLanguages = "en, fr" };
+        File.WriteAllBytes(Path.Combine(outDir, "lang-picked.jpg"), StudioPosterBuilder.Compose(art, logo, info, withLangs, picked));
+
         using var check = Image.Load<Rgba32>(withLogo);
         Assert.Equal(StudioPosterBuilder.Width, check.Width);
         Assert.Equal(StudioPosterBuilder.Height, check.Height);
@@ -229,5 +242,48 @@ public class QualityTests
         Assert.Equal("1080p|-|-|-", q.Key);
         Assert.Equal("1080p|-|-|-|3d", (q with { ThreeD = true }).Key);
         Assert.True(new QualityInfo(null, null, false, null) { ThreeD = true }.HasAnything);
+    }
+
+    [Fact]
+    public void Languages_PickedAndCounted()
+    {
+        Assert.Equal("EN", LanguageLine.ToTwoLetter("eng"));
+        Assert.Equal("FR", LanguageLine.ToTwoLetter("fre"));
+        Assert.Equal("DE", LanguageLine.ToTwoLetter("ger"));
+        Assert.Equal("ZH", LanguageLine.ToTwoLetter("chi"));
+        Assert.Null(LanguageLine.ToTwoLetter("und"));
+        Assert.Null(LanguageLine.ToTwoLetter(null));
+
+        var q = new QualityInfo("1080p", null, false, null) { Audio = ["EN", "FR", "JA", "DE"], Subtitles = ["EN", "ES"] };
+        var off = new BetterPosters.Configuration.PluginConfiguration();
+        Assert.Null(LanguageLine.For(q, off));
+
+        var all = LanguageLine.For(q, new BetterPosters.Configuration.PluginConfiguration { EnableLanguageBadges = true })!;
+        Assert.Equal(new[] { "EN", "FR", "JA" }, all.Audio);
+        Assert.Equal(1, all.AudioMore);
+        Assert.Equal(new[] { "EN", "ES" }, all.Subtitles);
+
+        var picked = LanguageLine.For(q, new BetterPosters.Configuration.PluginConfiguration { EnableLanguageBadges = true, BadgeLanguages = "en, fre" })!;
+        Assert.Equal(new[] { "EN", "FR" }, picked.Audio);
+        Assert.Equal(2, picked.AudioMore);
+        Assert.Equal(new[] { "EN" }, picked.Subtitles);
+        Assert.Equal(1, picked.SubtitlesMore);
+    }
+
+    [Fact]
+    public void Languages_FromStreams()
+    {
+        var streams = new List<MediaStream>
+        {
+            new() { Type = MediaStreamType.Video, Width = 1920, Height = 1080 },
+            new() { Type = MediaStreamType.Audio, Language = "eng", Codec = "aac" },
+            new() { Type = MediaStreamType.Audio, Language = "jpn", Codec = "aac" },
+            new() { Type = MediaStreamType.Audio, Language = "eng", Codec = "ac3" },
+            new() { Type = MediaStreamType.Subtitle, Language = "spa" },
+            new() { Type = MediaStreamType.Subtitle, Language = "und" }
+        };
+        var q = QualityInfo.FromStreams(streams, _ => VideoRangeType.SDR)!;
+        Assert.Equal(new[] { "EN", "JA" }, q.Audio);
+        Assert.Equal(new[] { "ES" }, q.Subtitles);
     }
 }

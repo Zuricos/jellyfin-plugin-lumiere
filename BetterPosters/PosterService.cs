@@ -223,7 +223,7 @@ public sealed class PosterService : IDisposable
                     }
                 }
 
-                bytes = QualityBadgeRenderer.ApplyBadge(bytes, quality, untagged, cfg.BadgeStyle);
+                bytes = QualityBadgeRenderer.ApplyBadge(bytes, quality, untagged, cfg.BadgeStyle, LanguageLine.For(quality, cfg));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -305,6 +305,12 @@ public sealed class PosterService : IDisposable
         var url = studioOnly ? string.Empty : BetterPosterUrlBuilder.Build(imdbId!, config);
         var quality = config.EnableQualityTags ? ResolveQuality(item) : null;
         var signature = string.Join('|', StateVersion, StyleKey(config), url, config.EnableQualityTags ? quality?.Key ?? "none" : "off");
+        if (config.EnableQualityTags && config.EnableLanguageBadges)
+        {
+            // only when the language row is on, so turning it on doesn't redo posters for everyone else
+            signature += "|lang:" + (LanguageLine.For(quality, config)?.Key ?? "none");
+        }
+
 
         if (!force && _applied.TryGetValue(item.Id, out var had) && had == signature && item.HasImage(ImageType.Primary, 0))
         {

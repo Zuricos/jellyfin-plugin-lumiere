@@ -86,7 +86,7 @@ public sealed class StudioPosterBuilder
         }
 
         var lang = BetterPosterUrlBuilder.GetLanguageCode(config.Language)?.Split('-')[0] ?? "en";
-        var langs = $"include_image_language={lang},en,null";
+        string Langs() => $"include_image_language={lang},en,null";
         var k = Uri.EscapeDataString(key);
         var info = InfoFor(item, config);
 
@@ -104,8 +104,13 @@ public sealed class StudioPosterBuilder
                     return null;
                 }
 
-                artList = $"{Api}tv/{showId}/season/{n}/images?api_key={k}&{langs}";
-                logoList = $"{Api}tv/{showId}/images?api_key={k}&{langs}";
+                if (config.Language == PosterLanguage.Original)
+                {
+                    lang = await OriginalLanguageAsync("tv", showId, k, cancellationToken).ConfigureAwait(false);
+                }
+
+                artList = $"{Api}tv/{showId}/season/{n}/images?api_key={k}&{Langs()}";
+                logoList = $"{Api}tv/{showId}/images?api_key={k}&{Langs()}";
                 break;
             }
 
@@ -117,7 +122,7 @@ public sealed class StudioPosterBuilder
                     return null;
                 }
 
-                artList = $"{Api}collection/{Uri.EscapeDataString(id)}/images?api_key={k}&{langs}";
+                artList = $"{Api}collection/{Uri.EscapeDataString(id)}/images?api_key={k}&{Langs()}";
                 logoList = null;   // TMDb has no logos for collections: the name is written in text
                 break;
             }
@@ -131,7 +136,12 @@ public sealed class StudioPosterBuilder
                     return null;
                 }
 
-                artList = $"{Api}{kind}/{id}/images?api_key={k}&{langs}";
+                if (config.Language == PosterLanguage.Original)
+                {
+                    lang = await OriginalLanguageAsync(kind, id, k, cancellationToken).ConfigureAwait(false);
+                }
+
+                artList = $"{Api}{kind}/{id}/images?api_key={k}&{Langs()}";
                 logoList = artList;
                 break;
             }
@@ -179,6 +189,22 @@ public sealed class StudioPosterBuilder
 
         byte[]? logoBytes = logoPath is null ? null : await _tmdb.GetImageAsync($"{Images}original{logoPath}", cancellationToken).ConfigureAwait(false);
         return Compose(artBytes, logoBytes, info, quality, config);
+    }
+
+    // "Original": the title's own language from TMDb ("ko" for Parasite), English when it isn't known
+    private async Task<string> OriginalLanguageAsync(string kind, string id, string key, CancellationToken cancellationToken)
+    {
+        using var details = await _tmdb.GetJsonAsync($"{Api}{kind}/{id}?api_key={key}", cancellationToken).ConfigureAwait(false);
+        if (details is not null
+            && details.RootElement.TryGetProperty("original_language", out var o)
+            && o.ValueKind == System.Text.Json.JsonValueKind.String
+            && o.GetString() is { Length: 2 } code
+            && code != "xx")
+        {
+            return code;
+        }
+
+        return "en";
     }
 
     private async Task<string?> TmdbIdAsync(BaseItem item, string kind, string key, CancellationToken cancellationToken)
@@ -330,9 +356,9 @@ public sealed class StudioPosterBuilder
             below = DrawTag(image, tag, Accent(image));
         }
 
-        if (quality is not null && quality.HasAnything && config.EnableQualityTags)
+        if (quality is not null && config.EnableQualityTags && (quality.HasAnything || LanguageLine.For(quality, config) is not null))
         {
-            QualityBadgeRenderer.Draw(image, quality, below, config.BadgeStyle);
+            QualityBadgeRenderer.Draw(image, quality, below, config.BadgeStyle, LanguageLine.For(quality, config));
         }
 
         using var output = new MemoryStream();

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Audio & subtitle languages**: an optional row under the badges with the audio languages (speaker) and subtitle languages (CC), read from the file. Pick only the languages you care about (e.g. `en, fr`) and the rest show as +N. Follows the badge style. Off by default.
+- **Original logo language**: a new "Original" choice under Language. Each title gets the logo in its own language (Korean for Parasite, Japanese for anime), English when there's none.
+
 ## [1.1.49] - 2026-12-04
 
 ### Fixed

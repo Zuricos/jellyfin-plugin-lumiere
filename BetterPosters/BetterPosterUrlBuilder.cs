@@ -97,6 +97,7 @@ public static class BetterPosterUrlBuilder
             PosterLanguage.Hindi => "hi",
             PosterLanguage.Swedish => "sv",
             PosterLanguage.Czech => "cs",
+            PosterLanguage.Original => null,   // btttr.cc has no "original": English
             _ => null
         };
     }

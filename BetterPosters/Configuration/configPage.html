@@ -227,6 +227,7 @@
                             <div class="bp-row-text"><b>Language</b><span>Of the posters, and of the title logos.</span></div>
                             <select class="bp-select" id="Language">
                                 <option value="English">English</option>
+                                <option value="Original">Original (each title's own language)</option>
                                 <option value="Spanish">Español</option>
                                 <option value="French">Français</option>
                                 <option value="German">Deutsch</option>
@@ -262,6 +263,14 @@
                                 <option value="Metallic">Metallic</option>
                                 <option value="Glass">Glass</option>
                             </select>
+                        </div>
+                        <div class="bp-row">
+                            <div class="bp-row-text"><b>Audio &amp; subtitle languages</b><span>A row under the badges: the audio languages, then the subtitle languages (CC).</span></div>
+                            <label class="bp-switch"><input type="checkbox" id="EnableLanguageBadges" /><i></i></label>
+                        </div>
+                        <div class="bp-row">
+                            <div class="bp-row-text"><b>Only these languages</b><span>Two-letter codes, e.g. <code>en, fr</code>. Others show as +N. Leave empty to show all.</span></div>
+                            <input class="bp-select" id="BadgeLanguages" type="text" placeholder="en, fr" autocomplete="off" spellcheck="false" />
                         </div>
                     </section>
 
@@ -301,7 +310,7 @@
                 var page = document.querySelector('#BetterPostersConfigPage');
                 var form = page.querySelector('#BetterPostersConfigForm');
                 var $ = function (id) { return page.querySelector('#' + id); };
-                var CHECKS = ['StudioLogo', 'StudioShowYear', 'EnableTrendTags', 'EnableGenre', 'EnableRating', 'EnableAgeRating', 'EnableQualityTags', 'ApplyToAllLibraries', 'AutoApplyNewTitles'];
+                var CHECKS = ['StudioLogo', 'StudioShowYear', 'EnableTrendTags', 'EnableGenre', 'EnableRating', 'EnableAgeRating', 'EnableQualityTags', 'EnableLanguageBadges', 'ApplyToAllLibraries', 'AutoApplyNewTitles'];
                 var config = null, saved = '', poll = 0;
 
                 function radio(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; }
@@ -320,6 +329,7 @@
                     c.RatingSource = $('RatingSource').value;
                     c.Language = $('Language').value;
                     c.BadgeStyle = $('BadgeStyle').value;
+                    c.BadgeLanguages = $('BadgeLanguages').value.trim();
                     c.TmdbApiKey = $('TmdbApiKey').value.trim();
                     return c;
                 }
@@ -333,6 +343,7 @@
                     $('RatingSource').value = c.RatingSource || 'Average';
                     $('Language').value = c.Language || 'English';
                     $('BadgeStyle').value = c.BadgeStyle || 'Flat';
+                    $('BadgeLanguages').value = c.BadgeLanguages || '';
                     $('TmdbApiKey').value = c.TmdbApiKey || '';
                     style();
                 }
