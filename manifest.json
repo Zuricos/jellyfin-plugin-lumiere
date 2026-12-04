@@ -1,9 +1,9 @@
 [
     {
         "guid": "066ff97a-0628-4d1d-b256-840f1e25f8df",
-        "name": "Better Posters (Local Quality Fix)",
-        "description": "Better Posters from btttr.cc with quality badges read from your actual files (4K / 1080p, HDR, HDR10+, Dolby Vision, Dolby Atmos), drawn in the Ushereats theme's style. New titles get their poster straight away.\n",
-        "overview": "Better Posters with accurate quality badges from your own files",
+        "name": "Lumi\u00e8re",
+        "description": "Lumi\u00e8re by ushereats: clean, studio-style posters for your whole library (TMDb artwork with the title's logo) with quality badges read from your actual files (4K / 1080p, HDR, HDR10+, Dolby Vision, Dolby Atmos). New titles get their poster straight away.\n",
+        "overview": "Studio posters with quality badges from your own files",
         "owner": "ushereats",
         "category": "MoviesAndShows",
         "imageUrl": "https://raw.githubusercontent.com/ushereats/better-posters-quality-fix/main/Assets/Catalog.png",

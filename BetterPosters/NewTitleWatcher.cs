@@ -209,7 +209,7 @@ public sealed class NewTitleWatcher : IHostedService, IDisposable
                     if (r == PosterResult.Updated)
                     {
                         _retries.TryRemove(id, out _);
-                        _logger.LogInformation("Better Posters: new poster for {Name}", item.Name);
+                        _logger.LogInformation("Lumière: new poster for {Name}", item.Name);
                     }
                     else if (r is PosterResult.NotAvailable or PosterResult.Failed)
                     {
@@ -218,7 +218,7 @@ public sealed class NewTitleWatcher : IHostedService, IDisposable
                         if (n < Later.Length)
                         {
                             _queued.TryAdd(id, (DateTime.UtcNow + Later[n], MaxChecks));
-                            _logger.LogInformation("Better Posters: no poster for {Name} yet, trying again in {Wait}", item.Name, Later[n]);
+                            _logger.LogInformation("Lumière: no poster for {Name} yet, trying again in {Wait}", item.Name, Later[n]);
                         }
                     }
                 }
@@ -228,7 +228,7 @@ public sealed class NewTitleWatcher : IHostedService, IDisposable
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogWarning(ex, "Better Posters: couldn't update {Name}", item.Name);
+                    _logger.LogWarning(ex, "Lumière: couldn't update {Name}", item.Name);
                 }
             }
         }

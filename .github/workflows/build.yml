@@ -48,14 +48,14 @@ jobs:
           V=${{ steps.v.outputs.version }}
           dotnet publish BetterPosters/BetterPosters.csproj -c Release -o publish -p:Version=$V -p:AssemblyVersion=$V -p:FileVersion=$V
           mkdir -p dist
-          (cd publish && zip -q ../dist/better-posters-quality-fix_$V.zip BetterPosters.dll SixLabors.*.dll)
+          (cd publish && zip -q ../dist/lumiere_$V.zip BetterPosters.dll SixLabors.*.dll)
           unzip -l dist/*.zip
       - uses: actions/upload-artifact@v4
         with:
           name: plugin
           path: dist/*.zip
       - name: Real Jellyfin test (from the zip)
-        run: bash ci/jellyfin-test.sh zip dist/better-posters-quality-fix_${{ steps.v.outputs.version }}.zip previews/jellyfin
+        run: bash ci/jellyfin-test.sh zip dist/lumiere_${{ steps.v.outputs.version }}.zip previews/jellyfin
       - name: Save previews (branch "previews")
         if: always()
         run: |
@@ -81,7 +81,7 @@ jobs:
         run: |
           V=${{ needs.build.outputs.version }}
           TAG=${V%.0}
-          ZIP=dist/better-posters-quality-fix_$V.zip
+          ZIP=dist/lumiere_$V.zip
           NOTES=$(awk '/^## \[Unreleased\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md)
           [ -n "$(echo "$NOTES" | tr -d '[:space:]')" ] || NOTES="Maintenance build."
           gh release create "$TAG" "$ZIP" --title "$TAG" --notes "$NOTES" --target "$GITHUB_SHA"

@@ -46,7 +46,7 @@ public enum PosterResult
 }
 
 /// <summary>
-/// Puts Better Posters on titles: downloads the btttr.cc poster, draws the real quality badges onto it
+/// Puts Lumière posters on titles: downloads the btttr.cc poster, draws the real quality badges onto it
 /// (from Jellyfin's own scan of the file) and saves it as the title's poster. Remembers what each title got,
 /// so later runs only touch titles whose poster or quality changed (new titles, upgraded files, new settings).
 /// </summary>
@@ -175,6 +175,7 @@ public sealed class PosterService : IDisposable
 
         var typeOptions = _libraryManager.GetLibraryOptions(item).GetTypeOptions(item.GetType().Name);
         return _baseItemManager.IsImageFetcherEnabled(item, typeOptions, Plugin.PluginName)
+            || _baseItemManager.IsImageFetcherEnabled(item, typeOptions, Plugin.OldPluginName)
             || _baseItemManager.IsImageFetcherEnabled(item, typeOptions, OriginalFetcherName);
     }
 

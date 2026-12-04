@@ -17,7 +17,12 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// <summary>
     /// The plugin display name.
     /// </summary>
-    public const string PluginName = "Better Posters (Local Quality Fix)";
+    public const string PluginName = "Lumière";
+
+    /// <summary>
+    /// The name before the rename (still honoured where a library has it ticked as an image fetcher).
+    /// </summary>
+    public const string OldPluginName = "Better Posters (Local Quality Fix)";
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Plugin"/> class.

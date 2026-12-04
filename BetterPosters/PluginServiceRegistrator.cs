@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace BetterPosters;
 
 /// <summary>
-/// Registers Better Posters services with Jellyfin.
+/// Registers Lumière services with Jellyfin.
 /// </summary>
 public class PluginServiceRegistrator : IPluginServiceRegistrator
 {

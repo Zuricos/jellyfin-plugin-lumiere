@@ -6,9 +6,14 @@ version, zip_path, url, changelog = sys.argv[1:5]
 GUID = "066ff97a-0628-4d1d-b256-840f1e25f8df"
 m = json.load(open("manifest.json"))
 p = [x for x in m if x["guid"] == GUID][0]
-p["description"] = ("Better Posters from btttr.cc with quality badges read from your actual files (4K / 1080p, HDR, HDR10+, "
-                    "Dolby Vision, Dolby Atmos), drawn in the Ushereats theme's style. New titles get their poster straight away.\n")
-p["overview"] = "Better Posters with accurate quality badges from your own files"
+import os
+repo = os.environ.get("GITHUB_REPOSITORY", "ushereats/better-posters-quality-fix")
+p["name"] = "Lumière"
+p["imageUrl"] = "https://raw.githubusercontent.com/%s/main/Assets/Catalog.png" % repo
+p["description"] = ("Lumière by ushereats: clean, studio-style posters for your whole library (TMDb artwork with the title's logo) "
+                    "with quality badges read from your actual files (4K / 1080p, HDR, HDR10+, Dolby Vision, Dolby Atmos). "
+                    "New titles get their poster straight away.\n")
+p["overview"] = "Studio posters with quality badges from your own files"
 md5 = hashlib.md5(open(zip_path, "rb").read()).hexdigest()
 entry = {"version": version, "changelog": changelog, "targetAbi": "12.0.0.0", "sourceUrl": url, "checksum": md5,
          "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}

@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace BetterPosters.ScheduledTasks;
 
 /// <summary>
-/// Puts Better Posters (with real quality badges) on every movie and show.
+/// Puts Lumière posters (with real quality badges) on every movie and show.
 /// Only titles whose poster or quality changed are downloaded again, so the daily run is quick.
 /// </summary>
 public class BetterPostersUpdateTask : IScheduledTask, IConfigurableScheduledTask
@@ -38,7 +38,7 @@ public class BetterPostersUpdateTask : IScheduledTask, IConfigurableScheduledTas
     }
 
     /// <inheritdoc />
-    public string Name => "Update Better Posters (Local Quality Fix)";
+    public string Name => "Update Lumière posters";
 
     /// <inheritdoc />
     public string Key => "BetterPostersQualityFixUpdate";
@@ -102,7 +102,7 @@ public class BetterPostersUpdateTask : IScheduledTask, IConfigurableScheduledTas
         _tmdb.Prune();
         progress.Report(100);
         _logger.LogInformation(
-            "Better Posters: {Updated} updated, {Unchanged} already up to date, {NotAvailable} no poster found, {Skipped} skipped, {Failed} failed (of {Total})",
+            "Lumière: {Updated} updated, {Unchanged} already up to date, {NotAvailable} no poster found, {Skipped} skipped, {Failed} failed (of {Total})",
             counts.GetValueOrDefault(PosterResult.Updated),
             counts.GetValueOrDefault(PosterResult.Unchanged),
             counts.GetValueOrDefault(PosterResult.NotAvailable),
