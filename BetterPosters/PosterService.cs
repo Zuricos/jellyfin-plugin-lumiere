@@ -71,6 +71,8 @@ public sealed class PosterService : IDisposable
     private readonly object _coverageLock = new();
     private (int Done, int Total)? _coverage;
     private DateTime _coverageAt;
+    private List<BaseItem>? _previewItems;
+    private DateTime _previewAt;
     private Timer? _saveTimer;
     private bool _loaded;
 
@@ -393,16 +395,26 @@ public sealed class PosterService : IDisposable
     /// <returns>The movie, or null when the library has none.</returns>
     public BaseItem? PreviewItem(int pick)
     {
-        var movies = _libraryManager.GetItemList(new InternalItemsQuery
+        lock (_coverageLock)
         {
-            IncludeItemTypes = [BaseItemKind.Movie],
-            Recursive = true,
-            IsVirtualItem = false,
-            HasImdbId = true,
-            OrderBy = [(ItemSortBy.DateCreated, SortOrder.Descending)],
-            Limit = 40
-        });
-        return movies.Count == 0 ? null : movies[((pick % movies.Count) + movies.Count) % movies.Count];
+            if (_previewItems is null || DateTime.UtcNow - _previewAt > TimeSpan.FromMinutes(5))
+            {
+                _previewItems = _libraryManager.GetItemList(new InternalItemsQuery
+                {
+                    IncludeItemTypes = [BaseItemKind.Movie],
+                    Recursive = true,
+                    IsVirtualItem = false,
+                    HasImdbId = true
+                })
+                .OrderByDescending(i => i.DateCreated)
+                .Take(40)
+                .ToList();
+                _previewAt = DateTime.UtcNow;
+            }
+
+            var movies = _previewItems;
+            return movies.Count == 0 ? null : movies[((pick % movies.Count) + movies.Count) % movies.Count];
+        }
     }
 
     /// <summary>
