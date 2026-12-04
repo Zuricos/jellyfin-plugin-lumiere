@@ -55,6 +55,7 @@ jobs:
           name: plugin
           path: dist/*.zip
       - name: Real Jellyfin test (from the zip)
+        timeout-minutes: 20
         run: bash ci/jellyfin-test.sh zip dist/lumiere_${{ steps.v.outputs.version }}.zip previews/jellyfin
       - name: Save previews (branch "previews")
         if: always()
@@ -114,6 +115,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install from the plugin repository like a user, then posters
+        timeout-minutes: 20
         run: |
           SHA=$(git ls-remote origin refs/heads/main | cut -f1)
           bash ci/jellyfin-test.sh repo "https://raw.githubusercontent.com/${{ github.repository }}/$SHA/manifest.json" out
