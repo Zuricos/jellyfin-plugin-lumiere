@@ -88,7 +88,22 @@ jobs:
           python3 ci/manifest.py "$V" "$ZIP" "https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename $ZIP)" "$NOTES"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json
+          # the notes just released get their own version heading, so the next release only lists what's new
+          python3 - "$TAG" <<'PY'
+          import datetime, re, sys
+          c = open("CHANGELOG.md").read()
+          head = "## [Unreleased]"
+          if head in c:
+              i = c.index(head) + len(head)
+              j = c.find("\n## [", i)
+              body = (c[i:j] if j >= 0 else c[i:]).strip()
+              if body:
+                  day = datetime.date.today().isoformat()
+                  rest = c[j:] if j >= 0 else "\n"
+                  c = c[:c.index(head)] + head + "\n\n## [" + sys.argv[1] + "] - " + day + "\n\n" + body + "\n" + rest
+                  open("CHANGELOG.md", "w").write(c)
+          PY
+          git add manifest.json CHANGELOG.md
           git commit -m "manifest: $V [skip ci]" && git push origin HEAD:main
 
   install-check:

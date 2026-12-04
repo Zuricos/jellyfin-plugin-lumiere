@@ -8,7 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Cleaner release notes and plugin catalog history (each version now lists only its own changes). No change to how posters are made.
+
+## [1.1.37] - 2026-11-07
+
+### Fixed
+- New titles wait for their IMDb ID and the file's quality before the poster goes on (it could go on without badges, or be skipped when only the TMDb ID had arrived), and are tried again later when no poster can be made yet.
+
+## [1.1.35] - 2026-11-01
+
+### Changed
 - New titles get their poster a few seconds after Jellyfin has their details (was a fixed 20-second wait that could miss titles still being filled in; those are now checked again every few seconds for up to 5 minutes).
+
+## [1.1.33] - 2026-11-01
+
+### Fixed
+- Settings page on phones: the switches stay on the right.
+
+## [1.1.32] - 2026-11-01
 
 ### Added
 - **Season and collection posters** (studio style): each season gets its own TMDb artwork (or the show's) with the show's logo and "Season 2" in the info line; collections get their TMDb collection artwork with the name and the number of films. Quality badges come from the season's episodes / the collection's best film.
@@ -18,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Artwork downloaded from TMDb is kept on the server, so rebuilding posters after a settings change downloads nothing again (unused files are cleared after 120 days, and the cache never grows past 4 GB).
 - TMDb's limits are respected: a few requests at a time, spaced out, and retried with growing waits when TMDb is busy or briefly down, so big libraries no longer end up with gaps.
+
+## [1.1.29] - 2026-11-01
 
 ### Changed
 - The 4K / 1440p / 1080p / 720p chip is now a copy of btttr.cc's: frosted light glass with the poster faintly behind it, the letters cut out of it (the poster shows through them, darkened), an Arial-style heavy bold (Arimo, built in), btttr.cc's size, corners and position.
