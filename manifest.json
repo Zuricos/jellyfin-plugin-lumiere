@@ -9,6 +9,14 @@
         "imageUrl": "https://raw.githubusercontent.com/ushereats/jellyfin-plugin-lumiere/main/Assets/Catalog.png",
         "versions": [
             {
+                "version": "1.1.49.0",
+                "changelog": "\n### Fixed\n- Studio style: titles without clean artwork fall back to a btttr.cc poster, and that poster still had btttr.cc's trend tag (\"#8 Today\"...) even though the trend tag switch is hidden in Studio. The fallback is never tagged now, and those posters are redone on the next run.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.49/lumiere_1.1.49.0.zip",
+                "checksum": "29bdbcb95a1985d88ccffcf3085106bd",
+                "timestamp": "2026-12-04T09:21:49Z"
+            },
+            {
                 "version": "1.1.48.0",
                 "changelog": "\n### Added\n- **3D badge**: 3D movies get a 3D chip next to the resolution. It uses Jellyfin's own 3D format (from tags like 3D, HSBS, HOU or MVC in the file name, or set by hand in Edit metadata).\n- **Badge style** setting: Flat (the original look, still the default), Metallic (chrome Dolby and HDR, raised gold chip) and Glass (the badges on a frosted glass plate). The live preview shows it.\n\n### Fixed\n- Servers that had the plugin from before the rename (\"Better Posters (Local Quality Fix)\") kept switching between the old and new version on every restart. The leftover old copy is now removed by itself after one restart.",
                 "targetAbi": "12.0.0.0",
@@ -39,14 +47,6 @@
                 "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.40/better-posters-quality-fix_1.1.40.0.zip",
                 "checksum": "474602384b8fe987ed9b69542383981a",
                 "timestamp": "2026-12-04T02:57:27Z"
-            },
-            {
-                "version": "1.1.37.0",
-                "changelog": "\n### Fixed\n- New titles wait for their IMDb ID and the file's quality before the poster goes on (it could go on without badges, or be skipped when only the TMDb ID had arrived), and are tried again later when no poster can be made yet.\n",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.37/better-posters-quality-fix_1.1.37.0.zip",
-                "checksum": "164add83b122c587b7ecb345a7ea5dbc",
-                "timestamp": "2026-11-07T14:49:47Z"
             }
         ]
     }
