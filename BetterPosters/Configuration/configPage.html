@@ -22,6 +22,7 @@
             #BetterPostersConfigPage .bp-section { scroll-margin-top: 64px; }
             /* status */
             #BetterPostersConfigPage .bp-status { display: grid; grid-template-columns: 1fr auto; gap: 14px 18px; align-items: center; }
+            #BetterPostersConfigPage .bp-status > * { min-width: 0; }
             #BetterPostersConfigPage .bp-status-line { font-weight: 700; font-size: 1.05em; }
             #BetterPostersConfigPage .bp-status-sub { color: var(--bp-dim); font-size: .88em; margin-top: 3px; min-height: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             #BetterPostersConfigPage .bp-bar { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
@@ -80,6 +81,27 @@
             #BetterPostersConfigPage .bp-save { position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 140%); z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 16px; background: rgba(28,28,30,.92); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 16px 40px rgba(0,0,0,.5); backdrop-filter: blur(14px); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
             #BetterPostersConfigPage .bp-save.show { transform: translate(-50%, 0); }
             #BetterPostersConfigPage .bp-save span { font-weight: 600; font-size: .92em; white-space: nowrap; }
+            /* coverage (always on) */
+            #BetterPostersConfigPage .bp-cover { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-size: .9em; color: var(--bp-dim); padding-top: 12px; border-top: 1px solid var(--bp-line); }
+            #BetterPostersConfigPage .bp-cover b { color: #fff; font-weight: 700; }
+            #BetterPostersConfigPage .bp-cover-bar { flex: 1; max-width: 220px; height: 5px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; margin-left: auto; }
+            #BetterPostersConfigPage .bp-cover-bar i { display: block; height: 100%; border-radius: inherit; background: var(--bp-accent); transition: width .5s ease; }
+            #BetterPostersConfigPage .bp-cover[hidden] { display: none; }
+            /* live preview */
+            #BetterPostersConfigPage .bp-preview { text-align: center; }
+            #BetterPostersConfigPage .bp-preview h2 { text-align: left; }
+            #BetterPostersConfigPage .bp-preview-frame { position: relative; width: 100%; max-width: 260px; aspect-ratio: 2 / 3; margin: 6px auto 10px; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,.05); box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+            #BetterPostersConfigPage .bp-preview-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .2s; }
+            #BetterPostersConfigPage .bp-preview-frame.busy img { opacity: .55; }
+            #BetterPostersConfigPage .bp-preview-frame span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; color: var(--bp-dim); font-size: .85em; }
+            #BetterPostersConfigPage .bp-preview-frame [hidden] { display: none; }
+            #BetterPostersConfigPage .bp-preview-title { color: var(--bp-dim); font-size: .85em; min-height: 1.2em; margin-bottom: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            @media (min-width: 1180px) {
+                #BetterPostersConfigPage .bp { max-width: 1260px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 20px; align-items: start; }
+                #BetterPostersConfigPage .bp > * { grid-column: 1; }
+                #BetterPostersConfigPage .bp > .bp-head, #BetterPostersConfigPage .bp > .bp-status, #BetterPostersConfigPage .bp > .bp-nav { grid-column: 1 / -1; }
+                #BetterPostersConfigPage .bp > .bp-preview { grid-column: 2; grid-row: 4 / span 12; position: sticky; top: 70px; }
+            }
             @media (max-width: 640px) {
                 #BetterPostersConfigPage .bp-status { grid-template-columns: 1fr; }
                 #BetterPostersConfigPage .bp-actions { justify-content: stretch; }
@@ -110,6 +132,7 @@
                         </div>
                         <div class="bp-bar" id="bpBar" hidden><i></i></div>
                         <div class="bp-stats" id="bpStats" hidden></div>
+                        <div class="bp-cover" id="bpCover" hidden><span id="bpCoverText"></span><span class="bp-cover-bar"><i id="bpCoverBar"></i></span></div>
                     </div>
 
                     <nav class="bp-nav" id="bpNav">
@@ -119,6 +142,15 @@
                         <a href="#bp-updating" data-to="bp-updating">Updating</a>
                         <a href="#bp-advanced" data-to="bp-advanced">Advanced</a>
                     </nav>
+
+                    <!-- live preview: one of your movies, made with the settings as they are on the page -->
+                    <aside class="bp-card bp-preview" id="bpPreview">
+                        <h2>Preview</h2>
+                        <p class="bp-desc" style="text-align:left">Updates as you change the settings. Nothing is saved until you press Save.</p>
+                        <div class="bp-preview-frame" id="bpPreviewFrame"><img id="bpPreviewImg" alt="" hidden /><span id="bpPreviewMsg">Loading…</span></div>
+                        <div class="bp-preview-title" id="bpPreviewTitle"></div>
+                        <button type="button" class="bp-btn" id="bpPreviewNext">Try another movie</button>
+                    </aside>
 
                     <section class="bp-card bp-section" id="bp-style">
                         <h2>Style</h2>
@@ -350,9 +382,57 @@
                     bar.firstElementChild.style.width = (st.running ? pct : 100) + '%';
                     stats.innerHTML = stat(st.updated, 'new posters') + stat(st.unchanged, 'already up to date') + stat(st.notFound, 'no poster found') + stat(st.skipped, 'skipped') + stat(st.failed, 'failed');
                     stats.hidden = !stats.innerHTML;
+                    if (!st.running) coverage();
                     clearTimeout(poll);
                     if (page.isConnected && !page.classList.contains('hide')) poll = setTimeout(check, st.running ? 1200 : 8000);
                 }
+                // ── coverage: how many titles have a Lumière poster (always shown) ──
+                function coverage() {
+                    return ApiClient.getJSON(ApiClient.getUrl('BetterPosters/Coverage')).then(function (r) {
+                        var done = r.done != null ? r.done : r.Done, total = r.total != null ? r.total : r.Total;
+                        if (!total) { $('bpCover').hidden = true; return; }
+                        $('bpCoverText').innerHTML = '<b>' + done.toLocaleString() + '</b> of <b>' + total.toLocaleString() + '</b> titles have Lumi\u00e8re posters';
+                        $('bpCoverBar').style.width = Math.round(done * 100 / total) + '%';
+                        $('bpCover').hidden = false;
+                    }, function () { $('bpCover').hidden = true; });
+                }
+
+                // ── live preview ──
+                var pick = 0, previewTimer = 0, previewCtl = null, previewUrl = '';
+                function preview(now) {
+                    clearTimeout(previewTimer);
+                    previewTimer = setTimeout(function () {
+                        if (!config) return;
+                        var c = {}; Object.keys(config).forEach(function (k) { c[k] = config[k]; });
+                        var r = read(); Object.keys(r).forEach(function (k) { c[k] = r[k]; });
+                        if (previewCtl) previewCtl.abort();
+                        previewCtl = window.AbortController ? new AbortController() : null;
+                        $('bpPreviewFrame').classList.add('busy');
+                        fetch(ApiClient.getUrl('BetterPosters/Preview', { pick: pick }), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' },
+                            body: JSON.stringify(c),
+                            signal: previewCtl ? previewCtl.signal : undefined
+                        }).then(function (res) {
+                            if (!res.ok) throw new Error(res.status === 404 ? 'No movie in your library could be previewed yet.' : 'Preview failed (' + res.status + ').');
+                            var t = res.headers.get('X-Lumiere-Title');
+                            return res.blob().then(function (b) { return { b: b, t: t ? decodeURIComponent(t) : '' }; });
+                        }).then(function (o) {
+                            if (previewUrl) URL.revokeObjectURL(previewUrl);
+                            previewUrl = URL.createObjectURL(o.b);
+                            $('bpPreviewImg').src = previewUrl;
+                            $('bpPreviewImg').hidden = false;
+                            $('bpPreviewMsg').hidden = true;
+                            $('bpPreviewTitle').textContent = o.t;
+                            $('bpPreviewFrame').classList.remove('busy');
+                        }, function (e) {
+                            if (e && e.name === 'AbortError') return;
+                            $('bpPreviewFrame').classList.remove('busy');
+                            if ($('bpPreviewImg').hidden) { $('bpPreviewMsg').hidden = false; $('bpPreviewMsg').textContent = e && e.message ? e.message : 'Preview failed.'; }
+                        });
+                    }, now ? 0 : 400);
+                }
+
                 function check() {
                     return ApiClient.getJSON(ApiClient.getUrl('BetterPosters/Status')).then(function (r) {
                         // Jellyfin may send the names as Running / Total…: read them either way
@@ -406,18 +486,20 @@
                     if (e.target.name === 'Style') style();
                     if (e.target.type === 'radio') setRadio(e.target.name, e.target.value);
                     dirty();
+                    if (e.target.id !== 'TmdbApiKey') preview();
                 });
                 form.addEventListener('input', function (e) {
-                    if (e.target.id === 'StudioFade') $('StudioFadeValue').textContent = e.target.value;
+                    if (e.target.id === 'StudioFade') { $('StudioFadeValue').textContent = e.target.value; preview(); }
                     dirty();
                 });
+                $('bpPreviewNext').addEventListener('click', function () { pick++; preview(true); });
                 form.addEventListener('submit', function (e) { e.preventDefault(); Dashboard.showLoadingMsg(); save().then(Dashboard.hideLoadingMsg, Dashboard.hideLoadingMsg); return false; });
-                $('bpDiscard').addEventListener('click', function () { fill(config); dirty(); });
+                $('bpDiscard').addEventListener('click', function () { fill(config); dirty(); preview(true); });
                 $('bpRunNow').addEventListener('click', function () { run(false); });
                 $('bpRunAll').addEventListener('click', function () { run(true); });
                 page.addEventListener('pageshow', function () {
                     Dashboard.showLoadingMsg();
-                    load().then(Dashboard.hideLoadingMsg, Dashboard.hideLoadingMsg);
+                    load().then(function () { Dashboard.hideLoadingMsg(); preview(true); }, Dashboard.hideLoadingMsg);
                     check();
                     spy();
                 });

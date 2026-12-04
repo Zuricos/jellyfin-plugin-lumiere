@@ -68,6 +68,9 @@ public sealed class PosterService : IDisposable
     private readonly SemaphoreSlim _gate = new(3, 3);
     private readonly ConcurrentDictionary<Guid, string> _applied = new();
     private readonly object _saveLock = new();
+    private readonly object _coverageLock = new();
+    private (int Done, int Total)? _coverage;
+    private DateTime _coverageAt;
     private Timer? _saveTimer;
     private bool _loaded;
 
@@ -185,9 +188,11 @@ public sealed class PosterService : IDisposable
     /// <param name="url">The btttr.cc poster link.</param>
     /// <param name="quality">The quality to draw, or null for none.</param>
     /// <param name="cancellationToken">Cancellation.</param>
+    /// <param name="settings">Settings to use instead of the saved ones (the settings page preview).</param>
     /// <returns>The status code and the finished image bytes (null when not found).</returns>
-    public async Task<(HttpStatusCode Status, byte[]? Bytes)> DownloadAsync(string url, QualityInfo? quality, CancellationToken cancellationToken)
+    public async Task<(HttpStatusCode Status, byte[]? Bytes)> DownloadAsync(string url, QualityInfo? quality, CancellationToken cancellationToken, PluginConfiguration? settings = null)
     {
+        var cfg = settings ?? Config;
         var client = _httpClientFactory.CreateClient(NamedClient.Default);
         using var response = await client.GetAsync(new Uri(url), cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
@@ -196,13 +201,13 @@ public sealed class PosterService : IDisposable
         }
 
         var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
-        if (Config.EnableQualityTags && quality is not null && quality.HasAnything)
+        if (cfg.EnableQualityTags && quality is not null && quality.HasAnything)
         {
             try
             {
                 // with trend tags on, the same poster without the tag shows where the tag is (badges go under it)
                 byte[]? untagged = null;
-                if (Config.EnableTrendTags)
+                if (cfg.EnableTrendTags)
                 {
                     var plainUrl = url + (url.Contains('?', StringComparison.Ordinal) ? "&" : "?") + "tag=none";
                     using var plain = await client.GetAsync(new Uri(plainUrl), cancellationToken).ConfigureAwait(false);
@@ -334,6 +339,101 @@ public sealed class PosterService : IDisposable
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>
+    /// How many of the titles this plugin covers have one of its posters (for the settings page).
+    /// Counted at most every 30 seconds.
+    /// </summary>
+    /// <returns>Titles with a poster, and titles in total.</returns>
+    public (int Done, int Total) Coverage()
+    {
+        lock (_coverageLock)
+        {
+            if (_coverage is { } c && DateTime.UtcNow - _coverageAt < TimeSpan.FromSeconds(30))
+            {
+                return c;
+            }
+
+            EnsureLoaded();
+            var config = Config;
+            int done = 0, total = 0;
+            foreach (var item in _libraryManager.GetItemList(new InternalItemsQuery
+            {
+                IncludeItemTypes = [BaseItemKind.Movie, BaseItemKind.Series, BaseItemKind.Season, BaseItemKind.BoxSet],
+                Recursive = true,
+                IsVirtualItem = false
+            }))
+            {
+                var eligible = StudioOnly(item)
+                    ? config.Style == PosterStyle.Studio
+                    : !string.IsNullOrWhiteSpace(item.GetProviderId(MetadataProvider.Imdb));
+                if (!eligible || !IsEnabledFor(item))
+                {
+                    continue;
+                }
+
+                total++;
+                if (_applied.ContainsKey(item.Id))
+                {
+                    done++;
+                }
+            }
+
+            _coverage = (done, total);
+            _coverageAt = DateTime.UtcNow;
+            return (done, total);
+        }
+    }
+
+    /// <summary>
+    /// A movie from the library to preview the settings on (the n-th of up to 40 recent ones with an IMDb id).
+    /// </summary>
+    /// <param name="pick">Which one (wraps around).</param>
+    /// <returns>The movie, or null when the library has none.</returns>
+    public BaseItem? PreviewItem(int pick)
+    {
+        var movies = _libraryManager.GetItemList(new InternalItemsQuery
+        {
+            IncludeItemTypes = [BaseItemKind.Movie],
+            Recursive = true,
+            IsVirtualItem = false,
+            HasImdbId = true,
+            OrderBy = [(ItemSortBy.DateCreated, SortOrder.Descending)],
+            Limit = 40
+        });
+        return movies.Count == 0 ? null : movies[((pick % movies.Count) + movies.Count) % movies.Count];
+    }
+
+    /// <summary>
+    /// Makes a poster for one title with the given (maybe unsaved) settings, without saving it anywhere.
+    /// </summary>
+    /// <param name="item">The title.</param>
+    /// <param name="settings">The settings to use.</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    /// <returns>The poster as a JPEG, or null when none can be made.</returns>
+    public async Task<byte[]?> PreviewAsync(BaseItem item, PluginConfiguration settings, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(settings);
+        var imdbId = item.GetProviderId(MetadataProvider.Imdb);
+        var quality = settings.EnableQualityTags ? ResolveQuality(item) : null;
+        if (settings.Style == PosterStyle.Studio)
+        {
+            var studio = await _studio.BuildAsync(item, quality, settings, cancellationToken).ConfigureAwait(false);
+            if (studio is not null)
+            {
+                return studio;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(imdbId))
+        {
+            return null;
+        }
+
+        var (_, bytes) = await DownloadAsync(BetterPosterUrlBuilder.Build(imdbId, settings), quality, cancellationToken, settings).ConfigureAwait(false);
+        return bytes;
     }
 
     /// <summary>

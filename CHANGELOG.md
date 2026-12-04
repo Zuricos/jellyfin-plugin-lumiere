@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Live preview** on the settings page: one of your movies made with the settings as they are on the page, updated as you change them (nothing is saved until you press Save). "Try another movie" shows a different one.
+- **Always-on coverage** on the status card: how many of your titles have Lumière posters, e.g. "1,240 of 1,312".
+
+### Fixed
+- The status card no longer runs off the side of the screen on phones.
+
 ## [1.1.43] - 2026-12-04
 
 ### Changed
