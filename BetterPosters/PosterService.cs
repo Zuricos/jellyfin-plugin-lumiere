@@ -136,7 +136,7 @@ public sealed class PosterService : IDisposable
             QualityInfo? bestFilm = null;
             foreach (var film in set.GetLinkedChildren().OfType<Movie>().Take(40))
             {
-                bestFilm = QualityInfo.Best(bestFilm, QualityInfo.FromStreams(_mediaSourceManager.GetMediaStreams(new MediaStreamQuery { ItemId = film.Id })));
+                bestFilm = QualityInfo.Best(bestFilm, With3D(film, QualityInfo.FromStreams(_mediaSourceManager.GetMediaStreams(new MediaStreamQuery { ItemId = film.Id }))));
             }
 
             return bestFilm;
@@ -162,8 +162,12 @@ public sealed class PosterService : IDisposable
             return best;
         }
 
-        return QualityInfo.FromStreams(_mediaSourceManager.GetMediaStreams(new MediaStreamQuery { ItemId = item.Id }));
+        return With3D(item, QualityInfo.FromStreams(_mediaSourceManager.GetMediaStreams(new MediaStreamQuery { ItemId = item.Id })));
     }
+
+    // a 3D file (Jellyfin's "3D format": from tags like 3D / HSBS / HOU / MVC in the file name, or set by hand)
+    private static QualityInfo? With3D(BaseItem item, QualityInfo? quality)
+        => quality is not null && item is Video { Video3DFormat: not null } ? quality with { ThreeD = true } : quality;
 
     /// <summary>
     /// Whether posters should be put on this title's library.
@@ -219,7 +223,7 @@ public sealed class PosterService : IDisposable
                     }
                 }
 
-                bytes = QualityBadgeRenderer.ApplyBadge(bytes, quality, untagged);
+                bytes = QualityBadgeRenderer.ApplyBadge(bytes, quality, untagged, cfg.BadgeStyle);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -269,9 +273,10 @@ public sealed class PosterService : IDisposable
     }
 
     // everything in the settings that changes how a studio poster looks
-    private static string StyleKey(PluginConfiguration c) => c.Style == PosterStyle.Studio
+    // the badge style only joins the key when it isn't Flat, so existing posters aren't redone after the update
+    private static string StyleKey(PluginConfiguration c) => (c.Style == PosterStyle.Studio
         ? string.Join(',', "studio5", c.StudioTopTag, c.StudioLogo, c.StudioFade, c.StudioShowYear, c.EnableGenre, c.EnableRating, c.EnableAgeRating, c.Language)
-        : "btttr";
+        : "btttr") + (c.BadgeStyle == BadgeStyle.Flat ? string.Empty : "," + c.BadgeStyle);
 
     /// <summary>
     /// Puts the poster on one title, unless it already has this exact poster.

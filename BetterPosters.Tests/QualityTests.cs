@@ -205,8 +205,29 @@ public class QualityTests
         var withText = StudioPosterBuilder.Compose(art, null, info, new QualityInfo("1080p", null, false, null), config);
         File.WriteAllBytes(Path.Combine(outDir, "studio-logo.jpg"), withLogo);
         File.WriteAllBytes(Path.Combine(outDir, "studio-text.jpg"), withText);
+        // every badge style, with the 3D chip
+        foreach (var style in Enum.GetValues<BetterPosters.Configuration.BadgeStyle>())
+        {
+            var styled = new BetterPosters.Configuration.PluginConfiguration { EnableAgeRating = true, BadgeStyle = style };
+            File.WriteAllBytes(
+                Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-3d.jpg"),
+                StudioPosterBuilder.Compose(art, logo, info, q with { ThreeD = true }, styled));
+            File.WriteAllBytes(
+                Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + ".jpg"),
+                StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("4K", "HDR", false, "DIGITAL"), styled));
+        }
+
         using var check = Image.Load<Rgba32>(withLogo);
         Assert.Equal(StudioPosterBuilder.Width, check.Width);
         Assert.Equal(StudioPosterBuilder.Height, check.Height);
+    }
+
+    [Fact]
+    public void ThreeD_KeyAndDrawn()
+    {
+        var q = new QualityInfo("1080p", null, false, null);
+        Assert.Equal("1080p|-|-|-", q.Key);
+        Assert.Equal("1080p|-|-|-|3d", (q with { ThreeD = true }).Key);
+        Assert.True(new QualityInfo(null, null, false, null) { ThreeD = true }.HasAnything);
     }
 }

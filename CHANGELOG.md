@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **3D badge**: 3D movies get a 3D chip next to the resolution. It uses Jellyfin's own 3D format (from tags like 3D, HSBS, HOU or MVC in the file name, or set by hand in Edit metadata).
+- **Badge style** setting: Flat (the original look, still the default), Metallic (chrome Dolby and HDR, raised gold chip) and Glass (the badges on a frosted glass plate). The live preview shows it.
+
+### Fixed
+- Servers that had the plugin from before the rename ("Better Posters (Local Quality Fix)") kept switching between the old and new version on every restart. The leftover old copy is now removed by itself after one restart.
+
 ## [1.1.45] - 2026-12-04
 
 ### Added

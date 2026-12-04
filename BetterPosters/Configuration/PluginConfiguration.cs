@@ -145,6 +145,27 @@ public enum PosterLanguage
 }
 
 /// <summary>
+/// How the quality badges look.
+/// </summary>
+public enum BadgeStyle
+{
+    /// <summary>
+    /// The original look: white Dolby / HDR marks and a light frosted resolution chip.
+    /// </summary>
+    Flat,
+
+    /// <summary>
+    /// Chrome Dolby / HDR marks and a raised gold chip.
+    /// </summary>
+    Metallic,
+
+    /// <summary>
+    /// The whole row on a frosted glass plate, with solid white chips.
+    /// </summary>
+    Glass
+}
+
+/// <summary>
 /// How posters are made.
 /// </summary>
 public enum PosterStyle
@@ -206,6 +227,11 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets what the coloured tag at the top of studio posters says (coloured from the poster).
     /// </summary>
     public StudioTag StudioTopTag { get; set; }
+
+    /// <summary>
+    /// Gets or sets how the quality badges look (Flat is the original look).
+    /// </summary>
+    public BadgeStyle BadgeStyle { get; set; }
 
     /// <summary>
     /// Gets or sets how posters are made (Studio: built here from TMDb artwork; BetterPosters: btttr.cc's).

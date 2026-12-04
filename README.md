@@ -73,7 +73,7 @@ Copy `BetterPosters.dll` and the `SixLabors.*.dll` files from `out` into a `Lumi
 Everything is under **Dashboard → Plugins → Lumière**:
 
 - **Style:** Studio (clean artwork + logo) or btttr.cc's ready-made posters
-- **Badges:** quality, HDR and Dolby on or off
+- **Badges:** quality, HDR, Dolby and 3D on or off, in Flat, Metallic or Glass style
 - **Info line:** year, genre and rating (average, IMDb, TMDB, Rotten Tomatoes, Metacritic, Trakt, Letterboxd or Roger Ebert), age rating
 - **Tags:** trend tags ("Oscar Nominee", "Emmy Winner"...) or a studio / network tag
 - **Language:** 17 poster languages

@@ -19,12 +19,17 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
     /// <summary>
     /// Gets a short text that changes whenever the badge would look different (used to skip unchanged posters).
     /// </summary>
-    public string Key => string.Join('|', Resolution ?? "-", Hdr ?? "-", DolbyVision ? "dv" : "-", DolbyAudio ?? "-");
+    public string Key => string.Join('|', Resolution ?? "-", Hdr ?? "-", DolbyVision ? "dv" : "-", DolbyAudio ?? "-") + (ThreeD ? "|3d" : string.Empty);
+
+    /// <summary>
+    /// Gets a value indicating whether the file is 3D (Jellyfin's "3D format", from the file name or set by hand).
+    /// </summary>
+    public bool ThreeD { get; init; }
 
     /// <summary>
     /// Gets a value indicating whether there is anything to draw.
     /// </summary>
-    public bool HasAnything => Resolution is not null || Hdr is not null || DolbyVision || DolbyAudio is not null;
+    public bool HasAnything => Resolution is not null || Hdr is not null || DolbyVision || DolbyAudio is not null || ThreeD;
 
     /// <summary>
     /// Reads the quality from an item's streams (the highest-resolution video stream, every audio stream).

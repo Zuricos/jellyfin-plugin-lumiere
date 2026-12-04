@@ -332,7 +332,7 @@ public sealed class StudioPosterBuilder
 
         if (quality is not null && quality.HasAnything && config.EnableQualityTags)
         {
-            QualityBadgeRenderer.Draw(image, quality, below);
+            QualityBadgeRenderer.Draw(image, quality, below, config.BadgeStyle);
         }
 
         using var output = new MemoryStream();

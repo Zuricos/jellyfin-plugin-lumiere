@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using BetterPosters.Configuration;
 using SixLabors.Fonts;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Drawing;
@@ -21,6 +22,8 @@ namespace BetterPosters.Providers;
 public static class QualityBadgeRenderer
 {
     private const float DesignWidth = 185f;
+    private const float PlatePadX = 7f;
+    private const float PlatePadY = 4.5f;
     private static readonly Lazy<FontFamily[]> Fonts = new(LoadFonts);
 
     /// <summary>
@@ -30,8 +33,9 @@ public static class QualityBadgeRenderer
     /// <param name="quality">What to show.</param>
     /// <param name="untaggedBytes">The same poster without btttr.cc's trend tag ("Oscar Nominee"...), when trend tags are on:
     /// comparing the two finds the tag, so the badges sit just under it instead of on top of it.</param>
+    /// <param name="style">How the badges look.</param>
     /// <returns>The poster as a JPEG with the badges on it.</returns>
-    public static byte[] ApplyBadge(byte[] posterBytes, QualityInfo quality, byte[]? untaggedBytes = null)
+    public static byte[] ApplyBadge(byte[] posterBytes, QualityInfo quality, byte[]? untaggedBytes = null, BadgeStyle style = BadgeStyle.Flat)
     {
         ArgumentNullException.ThrowIfNull(posterBytes);
         ArgumentNullException.ThrowIfNull(quality);
@@ -53,7 +57,7 @@ public static class QualityBadgeRenderer
                 }
             }
 
-            Draw(image, quality, below);
+            Draw(image, quality, below, style);
         }
 
         using var output = new MemoryStream();
@@ -67,13 +71,14 @@ public static class QualityBadgeRenderer
     /// <param name="image">The poster.</param>
     /// <param name="quality">What to show.</param>
     /// <param name="below">Keep the badges below this row (the bottom of a trend tag), 0 for none.</param>
-    public static void Draw(Image<Rgba32> image, QualityInfo quality, int below = 0)
+    /// <param name="style">How the badges look.</param>
+    public static void Draw(Image<Rgba32> image, QualityInfo quality, int below = 0, BadgeStyle style = BadgeStyle.Flat)
     {
         ArgumentNullException.ThrowIfNull(image);
         ArgumentNullException.ThrowIfNull(quality);
 
         var s = image.Width / DesignWidth;
-        var parts = BuildParts(quality, s, image);
+        var parts = BuildParts(quality, s, image, style);
         if (parts.Count == 0)
         {
             return;
@@ -87,12 +92,13 @@ public static class QualityBadgeRenderer
         }
 
         // never wider than the poster (small posters / long rows): shrink to fit
-        var maxWidth = image.Width - (20 * s);
+        // glass: the plate's side padding counts too
+        var maxWidth = image.Width - (20 * s) - (style == BadgeStyle.Glass ? 2 * PlatePadX * s : 0);
         if (total > maxWidth)
         {
             var k = maxWidth / total;
             s *= k;
-            parts = BuildParts(quality, s, image);
+            parts = BuildParts(quality, s, image, style);
             gap = 9 * s;
             total = -gap;
             foreach (var p in parts)
@@ -107,13 +113,31 @@ public static class QualityBadgeRenderer
         var centerY = top + (rowHeight / 2f);
         var x = (image.Width - total) / 2f;
 
+        if (style == BadgeStyle.Glass)
+        {
+            DrawPlate(image, x - (PlatePadX * s), top - (PlatePadY * s), total + (2 * PlatePadX * s), rowHeight + (2 * PlatePadY * s), s);
+        }
+
+        // white marks, or chrome for Metallic (a bright-dark-bright band across the row, like polished metal)
+        Brush ink = style == BadgeStyle.Metallic
+            ? new LinearGradientBrush(
+                new PointF(0, top - (1 * s)),
+                new PointF(0, top + rowHeight + (1 * s)),
+                GradientRepetitionMode.None,
+                new ColorStop(0f, Color.FromRgb(255, 255, 255)),
+                new ColorStop(0.42f, Color.FromRgb(232, 232, 232)),
+                new ColorStop(0.5f, Color.FromRgb(150, 152, 156)),
+                new ColorStop(0.72f, Color.FromRgb(214, 216, 220)),
+                new ColorStop(1f, Color.FromRgb(255, 255, 255)))
+            : Brushes.Solid(Color.White);
+
         // everything is drawn on its own layer first, so the shadow can be made from it
         using var layer = new Image<Rgba32>(image.Width, (int)Math.Ceiling(top + rowHeight + (16 * s)));
         layer.Mutate(ctx =>
         {
             foreach (var p in parts)
             {
-                p.Draw(ctx, x, centerY);
+                p.Draw(ctx, x, centerY, ink);
                 x += p.Width + gap;
             }
         });
@@ -130,9 +154,57 @@ public static class QualityBadgeRenderer
 
         image.Mutate(ctx =>
         {
-            ctx.DrawImage(shadow, new Point(0, (int)Math.Round(1 * s)), 1f);
+            ctx.DrawImage(shadow, new Point(0, (int)Math.Round((style == BadgeStyle.Flat ? 1 : 1.6f) * s)), 1f);
             ctx.DrawImage(layer, new Point(0, 0), 1f);
         });
+    }
+
+    // Glass: a frosted plate behind the whole row - the poster blurred under it, a white sheen that fades
+    // downwards, a thin bright rim, and a soft shadow so it floats above the art
+    private static void DrawPlate(Image<Rgba32> image, float x, float y, float w, float h, float s)
+    {
+        var rect = new Rectangle((int)Math.Floor(x), (int)Math.Floor(y), (int)Math.Ceiling(w), (int)Math.Ceiling(h));
+        rect.Intersect(new Rectangle(0, 0, image.Width, image.Height));
+        if (rect.Width < 4 || rect.Height < 4)
+        {
+            return;
+        }
+
+        var r = 5.5f * s;
+        var pad = (int)Math.Ceiling(10 * s);
+        using (var shadow = new Image<Rgba32>(rect.Width + (2 * pad), rect.Height + (2 * pad)))
+        {
+            shadow.Mutate(c => c
+                .Fill(Color.FromRgba(0, 0, 0, 110), RoundedRect(pad, pad + (2.5f * s), rect.Width, rect.Height, r))
+                .GaussianBlur(Math.Max(1f, 4f * s)));
+            image.Mutate(c => c.DrawImage(shadow, new Point(rect.X - pad, rect.Y - pad), 1f));
+        }
+
+        using var glass = image.Clone(c => c.Crop(rect).GaussianBlur(Math.Max(1f, 5f * s)));
+        glass.Mutate(c => c.Fill(new LinearGradientBrush(
+            new PointF(0, 0),
+            new PointF(0, rect.Height),
+            GradientRepetitionMode.None,
+            new ColorStop(0f, Color.FromRgba(255, 255, 255, 84)),
+            new ColorStop(1f, Color.FromRgba(255, 255, 255, 22)))));
+        using var shape = new Image<Rgba32>(rect.Width, rect.Height);
+        shape.Mutate(c => c.Fill(Color.White, RoundedRect(0, 0, rect.Width, rect.Height, r)));
+        glass.ProcessPixelRows(shape, (g, m) =>
+        {
+            for (var row = 0; row < g.Height; row++)
+            {
+                var gr = g.GetRowSpan(row);
+                var mr = m.GetRowSpan(row);
+                for (var i = 0; i < gr.Length; i++)
+                {
+                    gr[i].A = mr[i].A;
+                }
+            }
+        });
+        glass.Mutate(c => c
+            .Draw(Color.FromRgba(255, 255, 255, 70), Math.Max(1f, 0.55f * s), RoundedRect(0.5f, 0.5f, rect.Width - 1, rect.Height - 1, r))
+            .Draw(Color.FromRgba(255, 255, 255, 150), Math.Max(1f, 0.5f * s), new Polygon(new LinearLineSegment(new PointF(r, 0.8f * s), new PointF(rect.Width - r, 0.8f * s)))));
+        image.Mutate(c => c.DrawImage(glass, new Point(rect.X, rect.Y), 1f));
     }
 
     /// <summary>
@@ -198,7 +270,7 @@ public static class QualityBadgeRenderer
         return bottom;
     }
 
-    private static List<Part> BuildParts(QualityInfo q, float s, Image<Rgba32> poster)
+    private static List<Part> BuildParts(QualityInfo q, float s, Image<Rgba32> poster, BadgeStyle style)
     {
         var parts = new List<Part>();
         if (q.DolbyVision || q.DolbyAudio is not null)
@@ -214,7 +286,12 @@ public static class QualityBadgeRenderer
 
         if (q.Resolution is not null)
         {
-            parts.Add(new ChipPart(q.Resolution, s, poster));
+            parts.Add(new ChipPart(q.Resolution, s, poster, style));
+        }
+
+        if (q.ThreeD)
+        {
+            parts.Add(new ChipPart("3D", s, poster, style));
         }
 
         return parts;
@@ -284,6 +361,9 @@ public static class QualityBadgeRenderer
     }
 
     internal static void DrawText(IImageProcessingContext ctx, string text, Font font, float tracking, float x, float centerY, Color color)
+        => DrawText(ctx, text, font, tracking, x, centerY, Brushes.Solid(color));
+
+    internal static void DrawText(IImageProcessingContext ctx, string text, Font font, float tracking, float x, float centerY, Brush color)
     {
         if (Math.Abs(tracking) < 0.05f)
         {
@@ -299,7 +379,7 @@ public static class QualityBadgeRenderer
         }
     }
 
-    private static void DrawRun(IImageProcessingContext ctx, string text, Font font, float x, float centerY, Color color)
+    private static void DrawRun(IImageProcessingContext ctx, string text, Font font, float x, float centerY, Brush color)
     {
         ctx.DrawText(
             new RichTextOptions(font)
@@ -316,7 +396,7 @@ public static class QualityBadgeRenderer
     {
         public float Width { get; protected set; }
 
-        public abstract void Draw(IImageProcessingContext ctx, float x, float centerY);
+        public abstract void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink);
     }
 
     // resolution chip measured from btttr.cc's own quality badge (500 px poster: 40 px tall chip, ~21 px
@@ -328,15 +408,17 @@ public static class QualityBadgeRenderer
         private readonly float _s;
         private readonly float _textWidth;
         private readonly Image<Rgba32> _poster;
+        private readonly BadgeStyle _style;
 
         // btttr.cc's letters sit tighter and heavier than plain Arial bold
         private const float Tracking = -0.05f;
 
-        public ChipPart(string text, float s, Image<Rgba32> poster)
+        public ChipPart(string text, float s, Image<Rgba32> poster, BadgeStyle style)
         {
             _text = text;
             _s = s;
             _poster = poster;
+            _style = style;
             _font = ChipFont(11.3f * s);
             _textWidth = Advance(text, _font, Tracking);
             Width = Math.Max(15 * s, _textWidth + (7.2f * s));
@@ -344,8 +426,20 @@ public static class QualityBadgeRenderer
 
         // btttr.cc's chip: frosted light glass over the poster, the letters cut out of it (the poster shows
         // through them, darkened), Arial-style bold, small round corners
-        public override void Draw(IImageProcessingContext ctx, float x, float centerY)
+        public override void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink)
         {
+            if (_style == BadgeStyle.Metallic)
+            {
+                DrawGold(ctx, x, centerY);
+                return;
+            }
+
+            if (_style == BadgeStyle.Glass)
+            {
+                DrawSolid(ctx, x, centerY);
+                return;
+            }
+
             var h = 14.8f * _s;
             var rect = new Rectangle((int)Math.Round(x), (int)Math.Round(centerY - (h / 2f)), (int)Math.Round(Width), (int)Math.Round(h));
             rect.Intersect(new Rectangle(0, 0, _poster.Width, _poster.Height));
@@ -419,6 +513,74 @@ public static class QualityBadgeRenderer
 
             ctx.DrawImage(glass, new Point(rect.X, rect.Y), 1f);
         }
+
+        // Metallic: a raised gold bar - diagonal gold sheen, a darker gold edge underneath for depth,
+        // a bright bevel line along the top, and the letters pressed into it
+        private void DrawGold(IImageProcessingContext ctx, float x, float centerY)
+        {
+            var s = _s;
+            var h = 14.8f * s;
+            var r = 3f * s;
+            var y = centerY - (h / 2f);
+            var depth = 1.6f * s;
+            ctx.Fill(Color.FromRgb(96, 66, 14), RoundedRect(x, y + depth, Width, h, r));
+            ctx.Fill(Color.FromRgb(140, 100, 30), RoundedRect(x, y + (depth * 0.5f), Width, h, r));
+            ctx.Fill(
+                new LinearGradientBrush(
+                    new PointF(x, y),
+                    new PointF(x + Width, y + h),
+                    GradientRepetitionMode.None,
+                    new ColorStop(0f, Color.FromRgb(249, 231, 168)),
+                    new ColorStop(0.3f, Color.FromRgb(214, 173, 74)),
+                    new ColorStop(0.5f, Color.FromRgb(255, 241, 194)),
+                    new ColorStop(0.72f, Color.FromRgb(184, 134, 43)),
+                    new ColorStop(1f, Color.FromRgb(243, 217, 138))),
+                RoundedRect(x, y, Width, h, r));
+            ctx.Draw(Color.FromRgba(255, 250, 225, 170), Math.Max(1f, 0.45f * s), new Polygon(new LinearLineSegment(new PointF(x + r, y + (0.55f * s)), new PointF(x + Width - r, y + (0.55f * s)))));
+            ctx.Draw(Color.FromRgba(110, 75, 12, 150), Math.Max(1f, 0.35f * s), RoundedRect(x, y, Width, h, r));
+            Letters(ctx, x, centerY + (0.5f * s), Color.FromRgba(255, 244, 205, 190));
+            Letters(ctx, x, centerY, Color.FromRgb(30, 24, 12));
+        }
+
+        // Glass: a solid white chip with a faint shade at the bottom and dark letters, sitting on the plate
+        private void DrawSolid(IImageProcessingContext ctx, float x, float centerY)
+        {
+            var s = _s;
+            var h = 14.8f * s;
+            var y = centerY - (h / 2f);
+            ctx.Fill(
+                new LinearGradientBrush(
+                    new PointF(0, y),
+                    new PointF(0, y + h),
+                    GradientRepetitionMode.None,
+                    new ColorStop(0f, Color.FromRgba(255, 255, 255, 245)),
+                    new ColorStop(1f, Color.FromRgba(222, 228, 230, 240))),
+                RoundedRect(x, y, Width, h, 3f * s));
+            Letters(ctx, x, centerY, Color.FromRgb(28, 36, 40));
+        }
+
+        // the chip's letters, centred, drawn twice a hair apart (btttr.cc's heavier weight)
+        private void Letters(IImageProcessingContext ctx, float x, float centerY, Color colour)
+        {
+            foreach (var dx in new[] { -0.22f * _s, 0.22f * _s })
+            {
+                var cx = x + ((Width - _textWidth) / 2f) + dx;
+                foreach (var ch in _text)
+                {
+                    var t = ch.ToString();
+                    ctx.DrawText(
+                        new RichTextOptions(_font)
+                        {
+                            Origin = new PointF(cx, centerY + (0.3f * _s)),
+                            HorizontalAlignment = HorizontalAlignment.Left,
+                            VerticalAlignment = VerticalAlignment.Center
+                        },
+                        t,
+                        colour);
+                    cx += Advance(t, _font, 0) + (Tracking * _font.Size);
+                }
+            }
+        }
     }
 
     // plain white wordmark: "HDR", "HDR10+", "HLG"
@@ -436,8 +598,8 @@ public static class QualityBadgeRenderer
             Width = Advance(text, font, tracking);
         }
 
-        public override void Draw(IImageProcessingContext ctx, float x, float centerY)
-            => DrawText(ctx, _text, _font, _tracking, x, centerY, Color.White);
+        public override void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink)
+            => DrawText(ctx, _text, _font, _tracking, x, centerY, ink);
     }
 
     // the Dolby double-D mark + "Dolby", with ATMOS / VISION in small spaced capitals underneath
@@ -463,7 +625,7 @@ public static class QualityBadgeRenderer
             Width = Math.Max(_topWidth, _subWidth);
         }
 
-        public override void Draw(IImageProcessingContext ctx, float x, float centerY)
+        public override void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink)
         {
             var s = _s;
             var hasSub = _subWidth > 0;
@@ -473,13 +635,14 @@ public static class QualityBadgeRenderer
             // mark: 13 x 7.5, from the 24 x 14 logo (two D's back to back)
             var k = 13f * s / 24f;
             var markTop = topY - (7.5f * s / 2f);
-            ctx.Fill(Color.White, DShape(left, markTop, k, false));
-            ctx.Fill(Color.White, DShape(left, markTop, k, true));
+            ctx.Fill(ink, DShape(left, markTop, k, false));
+            ctx.Fill(ink, DShape(left, markTop, k, true));
 
-            DrawText(ctx, "Dolby", _word, -0.01f, left + (15 * s), topY + (0.4f * s), Color.White);
+            DrawText(ctx, "Dolby", _word, -0.01f, left + (15 * s), topY + (0.4f * s), ink);
             if (hasSub)
             {
-                DrawText(ctx, _sub, _subFont, 0.22f, x + ((Width - _subWidth) / 2f) + (0.6f * s), topY + (7.6f * s), Color.FromRgba(255, 255, 255, 230));
+                var subInk = ink is SolidBrush ? Brushes.Solid(Color.FromRgba(255, 255, 255, 230)) : ink;
+                DrawText(ctx, _sub, _subFont, 0.22f, x + ((Width - _subWidth) / 2f) + (0.6f * s), topY + (7.6f * s), subInk);
             }
         }
 

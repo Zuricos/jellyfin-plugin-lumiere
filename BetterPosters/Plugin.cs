@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.Text.Json.Nodes;
 using BetterPosters.Configuration;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
@@ -33,6 +35,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
+        RemoveOldNameCopies(applicationPaths.PluginsPath);
     }
 
     /// <inheritdoc />
@@ -48,6 +51,62 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
     /// Gets the current plugin instance.
     /// </summary>
     public static Plugin? Instance { get; private set; }
+
+    /// <summary>
+    /// Copies of this plugin installed under its old name ("Better Posters (Local Quality Fix)") are never
+    /// cleaned up by Jellyfin: it only removes older versions with the same name, but switches versions on and
+    /// off by ID. Both stay installed and keep swapping each other out on every restart. Marking the old copy
+    /// "Deleted" in its meta.json makes Jellyfin remove it on the next start.
+    /// </summary>
+    /// <param name="pluginsPath">Jellyfin's plugins folder.</param>
+    private void RemoveOldNameCopies(string pluginsPath)
+    {
+        try
+        {
+            var own = Path.GetFullPath(Path.GetDirectoryName(typeof(Plugin).Assembly.Location) ?? string.Empty);
+            if (string.IsNullOrEmpty(pluginsPath) || !Directory.Exists(pluginsPath))
+            {
+                return;
+            }
+
+            foreach (var dir in Directory.EnumerateDirectories(pluginsPath))
+            {
+                try
+                {
+                    if (string.Equals(Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar), own.TrimEnd(Path.DirectorySeparatorChar), StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    var meta = Path.Combine(dir, "meta.json");
+                    if (!File.Exists(meta) || JsonNode.Parse(File.ReadAllText(meta)) is not JsonObject json)
+                    {
+                        continue;
+                    }
+
+                    var name = json["name"]?.GetValue<string>();
+                    var status = json["status"]?.ToString();
+                    if (!Guid.TryParse(json["guid"]?.GetValue<string>(), out var guid) || guid != Id
+                        || string.Equals(name, PluginName, StringComparison.Ordinal)
+                        || string.Equals(status, "Deleted", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    json["status"] = "Deleted";
+                    File.WriteAllText(meta, json.ToJsonString());
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException or FormatException)
+                {
+                    // one unreadable folder doesn't stop the rest
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // never stop the plugin from loading over this
+        }
+    }
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()
