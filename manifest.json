@@ -9,6 +9,14 @@
         "imageUrl": "https://raw.githubusercontent.com/ushereats/jellyfin-plugin-lumiere/main/Assets/Catalog.png",
         "versions": [
             {
+                "version": "1.1.53.0",
+                "changelog": "\nA big one: language badges, two new logo language options, and every open GitHub issue sorted. Thanks to everyone who reported things and asked for features, on GitHub and Reddit.\n\n### Added\n- **Audio & subtitle languages**: an optional row under the badges with the audio languages (speaker) and subtitle languages (CC), read from your files. Turn on **Audio & subtitle languages** under Badges. To show only the languages you care about, type them in **Only these languages** (e.g. `en, fr`) and the rest show as +N. Follows the badge style.\n- **Original logo language**: a new **Original** choice under Language. Each title gets the logo in its own language (Korean for Parasite, Japanese for anime), English when there's none.\n- **Library language**: a new **Library** choice under Language uses each library's own preferred download language, for servers with libraries in different languages. Requested by @razorlikes in #3, thank you!\n- **Why no poster**: \"no poster found\" on the status card now opens the list of those titles with the reason for each (no TMDb/IMDb id in Jellyfin's metadata, no artwork on TMDb, btttr.cc has none...), and every miss is logged too. Requested by @mathieuletyrant in #6, thanks for the detailed write-up!\n\n### Fixed\n- **Badges in the wrong place** (btttr.cc style): badges could land a third of the way down a poster, or sit on top of the trend tag (\"\u00c0 Binger\" on This Is Us). btttr.cc sometimes crops the tagged and untagged posters differently, which threw off how the tag was found. It's now found from its shape, so the badges always sit just under it, or at the top when there's none. Reported by @mathieuletyrant in #4 and #5, thank you!\n- **Hiding the banners** (#5): in Studio style they're gone since 1.1.49. In the btttr.cc style, turn off **Trend tags** under Style (btttr.cc only offers all on or all off).",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.53/lumiere_1.1.53.0.zip",
+                "checksum": "7631e1ac751f352a4908e7753cfca9fc",
+                "timestamp": "2026-12-04T09:52:10Z"
+            },
+            {
                 "version": "1.1.49.0",
                 "changelog": "\n### Fixed\n- Studio style: titles without clean artwork fall back to a btttr.cc poster, and that poster still had btttr.cc's trend tag (\"#8 Today\"...) even though the trend tag switch is hidden in Studio. The fallback is never tagged now, and those posters are redone on the next run.",
                 "targetAbi": "12.0.0.0",
@@ -39,14 +47,6 @@
                 "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.43/lumiere_1.1.43.0.zip",
                 "checksum": "997ed7b667c6d6033b1780c7eee05c12",
                 "timestamp": "2026-12-04T04:29:45Z"
-            },
-            {
-                "version": "1.1.40.0",
-                "changelog": "\n### Changed\n- Cleaner release notes and plugin catalog history (each version now lists only its own changes). No change to how posters are made.",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.40/better-posters-quality-fix_1.1.40.0.zip",
-                "checksum": "474602384b8fe987ed9b69542383981a",
-                "timestamp": "2026-12-04T02:57:27Z"
             }
         ]
     }

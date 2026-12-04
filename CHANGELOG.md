@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.53] - 2026-12-04
+
 A big one: language badges, two new logo language options, and every open GitHub issue sorted. Thanks to everyone who reported things and asked for features, on GitHub and Reddit.
 
 ### Added
