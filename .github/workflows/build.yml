@@ -104,7 +104,7 @@ jobs:
                   open("CHANGELOG.md", "w").write(c)
           PY
           git add manifest.json CHANGELOG.md
-          git commit -m "manifest: $V [skip ci]" && git push origin HEAD:main
+          git commit -m "manifest: $V [skip ci]" && git pull --rebase -q origin main && git push origin HEAD:main
 
   install-check:
     # main: right after the release; dev branches: against the release already in the manifest
