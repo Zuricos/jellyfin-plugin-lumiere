@@ -193,6 +193,18 @@ public static class QualityBadgeRenderer
         }
     }
 
+    // the poster under rect, blurred: blurs a wider area and cuts rect out of it, so a small rect can take a
+    // big blur (and the edges aren't pulled in from outside the crop)
+    private static Image<Rgba32> Blurred(Image<Rgba32> image, Rectangle rect, float sigma)
+    {
+        var pad = (int)Math.Ceiling(sigma * 3);
+        var outer = Rectangle.Inflate(rect, pad, pad);
+        outer.Intersect(new Rectangle(0, 0, image.Width, image.Height));
+        var maxSigma = Math.Max(1f, (Math.Min(outer.Width, outer.Height) - 1) / 6f);
+        using var area = image.Clone(c => c.Crop(outer).GaussianBlur(Math.Min(sigma, maxSigma)));
+        return area.Clone(c => c.Crop(new Rectangle(rect.X - outer.X, rect.Y - outer.Y, rect.Width, rect.Height)));
+    }
+
     // the language row: [speaker EN FR JA] [CC EN ES], each group on a small dark (or frosted) pill
     private static void DrawLanguages(Image<Rgba32> image, LanguageLine line, float top, float s, BadgeStyle style)
     {
@@ -264,7 +276,8 @@ public static class QualityBadgeRenderer
             {
                 if (style == BadgeStyle.Glass)
                 {
-                    using var glass = image.Clone(c => c.Crop(rect).GaussianBlur(Math.Max(1f, 4f * s)).Fill(Color.FromRgba(255, 255, 255, 60)));
+                    using var glass = Blurred(image, rect, Math.Max(1f, 4f * s));
+                    glass.Mutate(c => c.Fill(Color.FromRgba(255, 255, 255, 60)));
                     using var shape = new Image<Rgba32>(rect.Width, rect.Height);
                     shape.Mutate(c => c.Fill(Color.White, RoundedRect(0, 0, rect.Width, rect.Height, r)));
                     glass.ProcessPixelRows(shape, (g, m) =>
@@ -400,7 +413,7 @@ public static class QualityBadgeRenderer
             image.Mutate(c => c.DrawImage(shadow, new Point(rect.X - pad, rect.Y - pad), 1f));
         }
 
-        using var glass = image.Clone(c => c.Crop(rect).GaussianBlur(Math.Max(1f, 5f * s)));
+        using var glass = Blurred(image, rect, Math.Max(1f, 5f * s));
         glass.Mutate(c => c.Fill(new LinearGradientBrush(
             new PointF(0, 0),
             new PointF(0, rect.Height),
@@ -487,7 +500,9 @@ public static class QualityBadgeRenderer
             }
         }
 
-        return bottom;
+        // btttr.cc's tags are a slim strip at the top: anything taller is the two posters simply being different
+        // (a different crop, or a letterboxed poster whose filled bars match the tag's colour), not a tag
+        return bottom > h * 0.12 ? 0 : bottom;
     }
 
     private static List<Part> BuildParts(QualityInfo q, float s, Image<Rgba32> poster, BadgeStyle style)

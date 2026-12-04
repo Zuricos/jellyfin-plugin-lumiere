@@ -244,15 +244,15 @@ public sealed class PosterService : IDisposable
     /// <param name="quality">The quality to draw, or null.</param>
     /// <param name="cancellationToken">Cancellation.</param>
     /// <returns>The status code and the finished image bytes (null when not found).</returns>
-    public async Task<(HttpStatusCode Status, byte[]? Bytes)> MakeAsync(BaseItem item, string? btttrUrl, QualityInfo? quality, CancellationToken cancellationToken)
+    public async Task<(HttpStatusCode Status, byte[]? Bytes)> MakeAsync(BaseItem item, string? btttrUrl, QualityInfo? quality, CancellationToken cancellationToken, MissReason? miss = null)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var config = Config;
+        var config = ForItem(item, Config);
         if (config.Style == PosterStyle.Studio)
         {
             try
             {
-                var studio = await _studio.BuildAsync(item, config.EnableQualityTags ? quality : null, config, cancellationToken).ConfigureAwait(false);
+                var studio = await _studio.BuildAsync(item, config.EnableQualityTags ? quality : null, config, cancellationToken, miss).ConfigureAwait(false);
                 if (studio is not null)
                 {
                     return (HttpStatusCode.OK, studio);
@@ -266,13 +266,46 @@ public sealed class PosterService : IDisposable
 
         if (string.IsNullOrEmpty(btttrUrl))
         {
+            miss?.Set("no studio poster, and seasons / collections have no btttr.cc poster to fall back to");
             return (HttpStatusCode.NotFound, null);   // seasons / collections: no btttr.cc poster to fall back to
         }
 
-        return await DownloadAsync(btttrUrl, quality, cancellationToken).ConfigureAwait(false);
+        var result = await DownloadAsync(btttrUrl, quality, cancellationToken).ConfigureAwait(false);
+        if (result.Bytes is null && result.Status == HttpStatusCode.NotFound)
+        {
+            // Studio: why the studio poster failed comes first, then that btttr.cc had nothing either
+            var why = miss?.Why;
+            miss?.Clear();
+            miss?.Set(why is null ? "btttr.cc has no poster for it" : why + ", and btttr.cc has no poster either");
+        }
+
+        return result;
     }
 
     // everything in the settings that changes how a studio poster looks
+    /// <summary>
+    /// The settings for one title: with Language set to "Library", the title's library's preferred language.
+    /// </summary>
+    /// <param name="item">The title.</param>
+    /// <param name="config">The settings.</param>
+    /// <returns>The settings to use for it.</returns>
+    public static PluginConfiguration ForItem(BaseItem item, PluginConfiguration config)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(config);
+        return config.Language == PosterLanguage.Library
+            ? config.WithLanguage(BetterPosterUrlBuilder.FromCode(item.GetPreferredMetadataLanguage()))
+            : config;
+    }
+
+    // "Breaking Bad · Season 2", "Inception (2010)"
+    private static string ItemLabel(BaseItem item) => item switch
+    {
+        Season { Series: { } show } => show.Name + " · " + item.Name,
+        _ when item.ProductionYear is { } y => item.Name + " (" + y.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")",
+        _ => item.Name
+    };
+
     // the badge style only joins the key when it isn't Flat, so existing posters aren't redone after the update
     private static string StyleKey(PluginConfiguration c) => (c.Style == PosterStyle.Studio
         ? string.Join(',', "studio5", c.StudioTopTag, c.StudioLogo, c.StudioFade, c.StudioShowYear, c.EnableGenre, c.EnableRating, c.EnableAgeRating, c.Language)
@@ -293,7 +326,7 @@ public sealed class PosterService : IDisposable
             return PosterResult.Skipped;
         }
 
-        var config = Config;
+        var config = ForItem(item, Config);
         var imdbId = item.GetProviderId(MetadataProvider.Imdb);
         var studioOnly = StudioOnly(item);
         if ((studioOnly ? config.Style != PosterStyle.Studio : string.IsNullOrWhiteSpace(imdbId)) || !IsEnabledFor(item))
@@ -320,11 +353,22 @@ public sealed class PosterService : IDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            var (status, bytes) = await MakeAsync(item, url, quality, cancellationToken).ConfigureAwait(false);
+            var miss = new MissReason();
+            var (status, bytes) = await MakeAsync(item, url, quality, cancellationToken, miss).ConfigureAwait(false);
             if (bytes is null)
             {
                 if (status == HttpStatusCode.NotFound)
                 {
+                    var why = miss.Why ?? "no poster found";
+                    var tmdb = item.GetProviderId(MetadataProvider.Tmdb);
+                    _logger.LogInformation(
+                        "Lumière: no poster for {Name} ({Type}, tmdb:{Tmdb}, imdb:{Imdb}): {Why}",
+                        item.Name,
+                        item.GetType().Name,
+                        string.IsNullOrEmpty(tmdb) ? "-" : tmdb,
+                        string.IsNullOrEmpty(imdbId) ? "-" : imdbId,
+                        why);
+                    RunStatus.Miss(item.Id, ItemLabel(item), item.GetType().Name, why);
                     return PosterResult.NotAvailable;
                 }
 
@@ -439,6 +483,7 @@ public sealed class PosterService : IDisposable
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(settings);
+        settings = ForItem(item, settings);
         var imdbId = item.GetProviderId(MetadataProvider.Imdb);
         var quality = settings.EnableQualityTags ? ResolveQuality(item) : null;
         if (settings.Style == PosterStyle.Studio)

@@ -80,7 +80,7 @@ public class BetterPostersImageProvider : IRemoteImageProvider, IHasOrder
             return Task.FromResult<IEnumerable<RemoteImageInfo>>([]);
         }
 
-        var configuration = Plugin.Instance?.Configuration ?? new PluginConfiguration();
+        var configuration = PosterService.ForItem(item, Plugin.Instance?.Configuration ?? new PluginConfiguration());
         var imdbId = item.GetProviderId(MetadataProvider.Imdb);
         string url;
         if (PosterService.StudioOnly(item))

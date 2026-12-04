@@ -30,6 +30,14 @@
             #BetterPostersConfigPage .bp-stats { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
             #BetterPostersConfigPage .bp-stat { font-size: .82em; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.06); color: var(--bp-dim); }
             #BetterPostersConfigPage .bp-stat b { color: #fff; font-weight: 700; margin-right: 3px; }
+            #BetterPostersConfigPage button.bp-stat { border: 1px solid var(--bp-line); font: inherit; font-size: .82em; cursor: pointer; }
+            #BetterPostersConfigPage button.bp-stat:hover, #BetterPostersConfigPage button.bp-stat.on { background: rgba(255,255,255,.13); color: #fff; }
+            #BetterPostersConfigPage .bp-missing { margin-top: 10px; max-height: 320px; overflow: auto; border: 1px solid var(--bp-line); border-radius: 12px; }
+            #BetterPostersConfigPage .bp-missing div { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 12px; padding: 8px 12px; border-top: 1px solid var(--bp-line); font-size: .86em; }
+            #BetterPostersConfigPage .bp-missing div:first-child { border-top: 0; }
+            #BetterPostersConfigPage .bp-missing b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #BetterPostersConfigPage .bp-missing i { font-style: normal; color: var(--bp-dim); font-size: .9em; }
+            #BetterPostersConfigPage .bp-missing span { grid-column: 1 / -1; color: var(--bp-dim); }
             #BetterPostersConfigPage .bp-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
             #BetterPostersConfigPage .bp-btn { appearance: none; border: 1px solid var(--bp-line); background: rgba(255,255,255,.07); color: #fff; font: inherit; font-weight: 650; font-size: .92em; padding: 10px 16px; border-radius: 12px; cursor: pointer; transition: transform .1s, background .15s, opacity .15s; }
             #BetterPostersConfigPage .bp-btn:hover { background: rgba(255,255,255,.13); }
@@ -132,6 +140,7 @@
                         </div>
                         <div class="bp-bar" id="bpBar" hidden><i></i></div>
                         <div class="bp-stats" id="bpStats" hidden></div>
+                        <div class="bp-missing" id="bpMissing" hidden></div>
                         <div class="bp-cover" id="bpCover" hidden><span id="bpCoverText"></span><span class="bp-cover-bar"><i id="bpCoverBar"></i></span></div>
                     </div>
 
@@ -228,6 +237,7 @@
                             <select class="bp-select" id="Language">
                                 <option value="English">English</option>
                                 <option value="Original">Original (each title's own language)</option>
+                                <option value="Library">Library (each library's preferred download language)</option>
                                 <option value="Spanish">Español</option>
                                 <option value="French">Français</option>
                                 <option value="German">Deutsch</option>
@@ -380,6 +390,21 @@
                     return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago';
                 }
                 function stat(n, label) { return n ? '<span class="bp-stat"><b>' + n + '</b>' + label + '</span>' : ''; }
+                function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+                var missOpen = false, missing = [];
+                // "29 no poster found" opens the list of those titles and why
+                function missStat(n) {
+                    if (!n) return '';
+                    return '<button type="button" class="bp-stat' + (missOpen ? ' on' : '') + '" id="bpMissBtn" title="Show which titles, and why"><b>' + n + '</b>no poster found ' + (missOpen ? '▴' : '▾') + '</button>';
+                }
+                function missList() {
+                    var box = $('bpMissing');
+                    box.hidden = !missOpen || !missing.length;
+                    if (box.hidden) return;
+                    box.innerHTML = missing.map(function (m) {
+                        return '<div><b>' + esc(m.name) + '</b><i>' + esc(m.type === 'BoxSet' ? 'Collection' : m.type) + '</i><span>' + esc(m.why) + '</span></div>';
+                    }).join('');
+                }
                 function show(st) {
                     var bar = $('bpBar'), stats = $('bpStats');
                     var pct = st.total ? Math.round(st.done * 100 / st.total) : 0;
@@ -401,8 +426,12 @@
                     }
                     bar.hidden = !(st.running || st.finishedUtc);
                     bar.firstElementChild.style.width = (st.running ? pct : 100) + '%';
-                    stats.innerHTML = stat(st.updated, 'new posters') + stat(st.unchanged, 'already up to date') + stat(st.notFound, 'no poster found') + stat(st.skipped, 'skipped') + stat(st.failed, 'failed');
+                    stats.innerHTML = stat(st.updated, 'new posters') + stat(st.unchanged, 'already up to date') + missStat(st.notFound) + stat(st.skipped, 'skipped') + stat(st.failed, 'failed');
                     stats.hidden = !stats.innerHTML;
+                    missing = st.missing || [];
+                    var mb = $('bpMissBtn');
+                    if (mb) mb.onclick = function () { missOpen = !missOpen; show(st); };
+                    missList();
                     if (!st.running) coverage();
                     clearTimeout(poll);
                     if (page.isConnected && !page.classList.contains('hide')) poll = setTimeout(check, st.running ? 1200 : 8000);

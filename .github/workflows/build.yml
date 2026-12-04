@@ -32,6 +32,11 @@ jobs:
             curl -fsSL "https://btttr.cc/poster/imdb/poster-default/$id.jpg?tag=none" -o "previews/in/$id-plain.jpg" || true
             curl -fsSL "https://btttr.cc/poster-n/imdb/poster-default/$id.jpg?tag=none" -o "previews/in/$id-bare.jpg" || true
           done
+          # French trend tags ("À Binger"...) on posters that had badges in the wrong place (issues #4, #5)
+          for id in tt5555260 tt0212338; do
+            curl -fsSL "https://btttr.cc/poster/imdb/poster-default/$id.jpg?lang=fr" -o "previews/in/fr-$id.jpg" || true
+            curl -fsSL "https://btttr.cc/poster/imdb/poster-default/$id.jpg?lang=fr&tag=none" -o "previews/in/fr-$id-plain.jpg" || true
+          done
           # btttr.cc's own quality badge, to compare the resolution chip with
           mkdir -p previews/ref
           for id in tt0111161 tt14583706 tt0903747; do

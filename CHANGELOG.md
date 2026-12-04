@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Audio & subtitle languages**: an optional row under the badges with the audio languages (speaker) and subtitle languages (CC), read from the file. Pick only the languages you care about (e.g. `en, fr`) and the rest show as +N. Follows the badge style. Off by default.
 - **Original logo language**: a new "Original" choice under Language. Each title gets the logo in its own language (Korean for Parasite, Japanese for anime), English when there's none.
+- **Library language**: a "Library" choice under Language uses each library's own preferred download language, for servers with libraries in different languages (#3).
+- **Why no poster**: "no poster found" on the status card now opens the list of those titles with the reason for each (no TMDb/IMDb id, no artwork on TMDb, btttr.cc has none...), and each one is logged (#6).
+
+### Fixed
+- btttr.cc style: badges could land about a third of the way down some posters, when a letterboxed poster was mistaken for a trend tag (#4).
 
 ## [1.1.49] - 2026-12-04
 

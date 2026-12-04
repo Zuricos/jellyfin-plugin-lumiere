@@ -71,6 +71,42 @@ public static class BetterPosterUrlBuilder
     }
 
     /// <summary>
+    /// The poster language for a language code like Jellyfin's ("fr", "pt-BR", "de-DE"); English when none matches.
+    /// </summary>
+    /// <param name="code">The code.</param>
+    /// <returns>The poster language.</returns>
+    public static PosterLanguage FromCode(string? code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return PosterLanguage.English;
+        }
+
+        code = code.Trim().Replace('_', '-');
+        PosterLanguage? twoLetterMatch = null;
+        foreach (var language in Enum.GetValues<PosterLanguage>())
+        {
+            var c = GetLanguageCode(language);
+            if (c is null)
+            {
+                continue;
+            }
+
+            if (string.Equals(c, code, StringComparison.OrdinalIgnoreCase))
+            {
+                return language;   // exact, e.g. pt-BR
+            }
+
+            if (twoLetterMatch is null && string.Equals(c.Split('-')[0], code.Split('-')[0], StringComparison.OrdinalIgnoreCase))
+            {
+                twoLetterMatch = language;   // de-DE -> German, pt -> the first Portuguese
+            }
+        }
+
+        return twoLetterMatch ?? PosterLanguage.English;
+    }
+
+    /// <summary>
     /// Gets the poster language code used by btttr.cc.
     /// </summary>
     /// <param name="language">The poster language.</param>
@@ -98,6 +134,7 @@ public static class BetterPosterUrlBuilder
             PosterLanguage.Swedish => "sv",
             PosterLanguage.Czech => "cs",
             PosterLanguage.Original => null,   // btttr.cc has no "original": English
+            PosterLanguage.Library => null,    // resolved per title before it gets here (PosterService.ForItem)
             _ => null
         };
     }

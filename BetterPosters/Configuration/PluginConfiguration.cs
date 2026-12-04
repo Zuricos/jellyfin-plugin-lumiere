@@ -147,7 +147,13 @@ public enum PosterLanguage
     /// Each title's own original language (a Korean film gets its Korean logo), English when it has none.
     /// btttr.cc posters use English.
     /// </summary>
-    Original
+    Original,
+
+    /// <summary>
+    /// Each library's own "preferred download language" (Jellyfin's library setting), English when it isn't
+    /// one of the languages above.
+    /// </summary>
+    Library
 }
 
 /// <summary>
@@ -233,6 +239,18 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets what the coloured tag at the top of studio posters says (coloured from the poster).
     /// </summary>
     public StudioTag StudioTopTag { get; set; }
+
+    /// <summary>
+    /// A copy of these settings with another language (for "Library": each library's own).
+    /// </summary>
+    /// <param name="language">The language.</param>
+    /// <returns>The copy.</returns>
+    public PluginConfiguration WithLanguage(PosterLanguage language)
+    {
+        var copy = (PluginConfiguration)MemberwiseClone();
+        copy.Language = language;
+        return copy;
+    }
 
     /// <summary>
     /// Gets or sets how the quality badges look (Flat is the original look).

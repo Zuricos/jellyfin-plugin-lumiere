@@ -73,8 +73,9 @@ public sealed class StudioPosterBuilder
     /// <param name="quality">The quality badges to draw, or null.</param>
     /// <param name="config">The settings.</param>
     /// <param name="cancellationToken">Cancellation.</param>
+    /// <param name="miss">Told why, when no poster could be made.</param>
     /// <returns>The poster as a JPEG, or null when TMDb has no clean artwork for it.</returns>
-    public async Task<byte[]?> BuildAsync(BaseItem item, QualityInfo? quality, PluginConfiguration config, CancellationToken cancellationToken)
+    public async Task<byte[]?> BuildAsync(BaseItem item, QualityInfo? quality, PluginConfiguration config, CancellationToken cancellationToken, MissReason? miss = null)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(config);
@@ -82,6 +83,7 @@ public sealed class StudioPosterBuilder
         if (string.IsNullOrEmpty(key))
         {
             _logger.LogWarning("Studio posters need a TMDb key: none in the settings and Jellyfin's couldn't be found");
+            miss?.Set("no TMDb key");
             return null;
         }
 
@@ -101,6 +103,7 @@ public sealed class StudioPosterBuilder
                 var showId = show is null ? null : await TmdbIdAsync(show, "tv", key, cancellationToken).ConfigureAwait(false);
                 if (showId is null || season.IndexNumber is not { } n)
                 {
+                    miss?.Set("the show has no TMDb id (or the season has no number)");
                     return null;
                 }
 
@@ -119,6 +122,7 @@ public sealed class StudioPosterBuilder
                 var id = set.GetProviderId(MetadataProvider.TmdbCollection) ?? set.GetProviderId(MetadataProvider.Tmdb);
                 if (string.IsNullOrWhiteSpace(id))
                 {
+                    miss?.Set("the collection has no TMDb id");
                     return null;
                 }
 
@@ -133,6 +137,7 @@ public sealed class StudioPosterBuilder
                 var id = await TmdbIdAsync(item, kind, key, cancellationToken).ConfigureAwait(false);
                 if (id is null)
                 {
+                    miss?.Set("no TMDb or IMDb id in Jellyfin's metadata");
                     return null;
                 }
 
@@ -150,6 +155,7 @@ public sealed class StudioPosterBuilder
         using var doc = await _tmdb.GetJsonAsync(artList, cancellationToken).ConfigureAwait(false);
         if (doc is null)
         {
+            miss?.Set("TMDb didn't answer");
             return null;
         }
 
@@ -168,7 +174,13 @@ public sealed class StudioPosterBuilder
             // the quality badges) - much sharper than btttr.cc's 500 px fallback
             var printed = Pick(doc.RootElement, "posters", p => Lang(p) == lang) ?? Pick(doc.RootElement, "posters", p => Lang(p) == "en");
             var printedBytes = printed is null ? null : await _tmdb.GetImageAsync($"{Images}original{printed}", cancellationToken).ConfigureAwait(false);
-            return printedBytes is null ? null : Compose(printedBytes, null, info, quality, config, printed: true);
+            if (printedBytes is null)
+            {
+                miss?.Set(printed is null ? "TMDb has no artwork or poster for it" : "the poster download failed");
+                return null;
+            }
+
+            return Compose(printedBytes, null, info, quality, config, printed: true);
         }
 
         string? logoPath = null;
@@ -184,6 +196,7 @@ public sealed class StudioPosterBuilder
         var artBytes = await _tmdb.GetImageAsync($"{Images}original{art}", cancellationToken).ConfigureAwait(false);
         if (artBytes is null)
         {
+            miss?.Set("the artwork download failed");
             return null;
         }
 

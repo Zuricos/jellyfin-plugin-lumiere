@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Concurrent;
+using System.Linq;
 using System.Threading;
 
 namespace BetterPosters;
@@ -14,6 +16,11 @@ public static class RunStatus
     private static int s_notFound;
     private static int s_skipped;
     private static int s_failed;
+
+    // titles that got no poster in this run (or since, for new titles), and why: newest kept, at most this many
+    private const int MaxMisses = 500;
+    private static readonly ConcurrentDictionary<Guid, (string Name, string Type, string Why, long At)> s_misses = new();
+    private static long s_missOrder;
 
     /// <summary>Gets a value indicating whether a run is going.</summary>
     public static bool Running { get; private set; }
@@ -42,6 +49,7 @@ public static class RunStatus
     public static void Start(int total, bool replaceAll)
     {
         s_done = s_updated = s_unchanged = s_notFound = s_skipped = s_failed = 0;
+        s_misses.Clear();
         Total = total;
         ReplaceAll = replaceAll;
         Current = null;
@@ -63,6 +71,23 @@ public static class RunStatus
             case PosterResult.NotAvailable: Interlocked.Increment(ref s_notFound); break;
             case PosterResult.Skipped: Interlocked.Increment(ref s_skipped); break;
             default: Interlocked.Increment(ref s_failed); break;
+        }
+    }
+
+    /// <summary>A title got no poster.</summary>
+    /// <param name="id">The title's id.</param>
+    /// <param name="name">Its name, as shown.</param>
+    /// <param name="type">Movie, Series, Season, BoxSet.</param>
+    /// <param name="why">Why.</param>
+    public static void Miss(Guid id, string name, string type, string why)
+    {
+        s_misses[id] = (name, type, why, Interlocked.Increment(ref s_missOrder));
+        if (s_misses.Count > MaxMisses)
+        {
+            foreach (var old in s_misses.OrderBy(kv => kv.Value.At).Take(s_misses.Count - MaxMisses).ToList())
+            {
+                s_misses.TryRemove(old.Key, out _);
+            }
         }
     }
 
@@ -92,6 +117,10 @@ public static class RunStatus
         current = Current,
         startedUtc = StartedUtc,
         finishedUtc = FinishedUtc,
-        cancelled = Cancelled
+        cancelled = Cancelled,
+        missing = s_misses.Values
+            .OrderBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(m => new { name = m.Name, type = m.Type, why = m.Why })
+            .ToList()
     };
 }
