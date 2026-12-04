@@ -441,68 +441,97 @@ public static class QualityBadgeRenderer
     }
 
     /// <summary>
-    /// Finds the bottom of the trend tag that hangs from the top edge: the lowest row in the top quarter
-    /// where the tagged and untagged posters differ. 0 when they don't (no tag on this title).
+    /// Finds the bottom of btttr.cc's trend tag, the tab that hangs from the top edge ("Oscar Nominee", "À Binger"):
+    /// a block of one colour centred at the top, with text in it. 0 when there's none.
+    /// It reads the tagged poster's own shape rather than its difference from the untagged one: btttr.cc sometimes
+    /// crops the two differently, so they differ everywhere.
     /// </summary>
     /// <param name="tagged">The poster with the tag.</param>
-    /// <param name="plain">The same poster without it.</param>
+    /// <param name="plain">The same poster without it (only used to check the tag has text in it).</param>
     /// <returns>The row just under the tag, or 0.</returns>
     internal static int TagBottom(Image<Rgba32> tagged, Image<Rgba32> plain)
     {
-        if (tagged.Width != plain.Width || tagged.Height != plain.Height)
+        if (tagged.Width != plain.Width || tagged.Height != plain.Height || tagged.Height < 40)
         {
             return 0;
         }
 
-        // a tag row: changed from the untagged poster AND mostly the tag's own colour (the tagged poster also
-        // darkens the art under the tag, which changes it too, but that isn't the tag's colour)
+        static bool Near(Rgba32 a, Rgba32 b, int tolerance)
+            => Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) < tolerance;
+
         var w = tagged.Width;
         var h = tagged.Height;
-        var tagColour = tagged[w / 2, Math.Min(2, h - 1)];
-        var bottom = 0;
-        var gap = 0;
-        for (var y = 0; y < h / 4; y++)
+        const int Y0 = 2;
+        var tag = tagged[w / 2, Y0];
+
+        // the tag's width along the top: a full-width run is the artwork's own background, not a tag
+        int left = w / 2, right = w / 2;
+        while (left > 0 && Near(tagged[left - 1, Y0], tag, 40))
         {
-            int changed = 0, tagLike = 0, samples = 0;
-            for (var x = w / 4; x < w * 3 / 4; x += 2)
-            {
-                samples++;
-                var a = tagged[x, y];
-                var b = plain[x, y];
-                if (Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) > 45)
-                {
-                    changed++;
-                }
+            left--;
+        }
 
-                if (Math.Abs(a.R - tagColour.R) + Math.Abs(a.G - tagColour.G) + Math.Abs(a.B - tagColour.B) < 36)
-                {
-                    tagLike++;
-                }
-            }
+        while (right < w - 1 && Near(tagged[right + 1, Y0], tag, 40))
+        {
+            right++;
+        }
 
-            if (changed > samples * 0.5 && tagLike > samples * 0.4)
+        var width = right - left + 1;
+        if (width < w * 0.12 || width > w * 0.9)
+        {
+            return 0;
+        }
+
+        // its height: down the inside of each side (the padding beside the text), where the colour ends
+        int Edge(int x)
+        {
+            int last = Y0, miss = 0;
+            for (var y = Y0; y < h / 6; y++)
             {
-                bottom = y + 1;
-                gap = 0;
-            }
-            else if (bottom > 0)
-            {
-                // the tag's text interrupts it for a few rows; a longer run means the tag is over
-                if (++gap > h / 20)
+                if (Near(tagged[x, y], tag, 48))
+                {
+                    last = y;
+                    miss = 0;
+                }
+                else if (++miss > 2)
                 {
                     break;
                 }
             }
-            else if (y > h / 30)
+
+            return last + 1;
+        }
+
+        var bottom = Math.Max(Edge(left + (int)(width * 0.06)), Edge(right - (int)(width * 0.06)));
+        if (bottom < h * 0.03 || bottom > h * 0.13)
+        {
+            return 0;
+        }
+
+        // a tag has text in it: inside the block, the tagged poster differs from the untagged one somewhere
+        int changed = 0, samples = 0;
+        for (var y = Y0; y < bottom; y += 2)
+        {
+            for (var x = left; x <= right; x += 2)
             {
-                // nothing at the very top: no tag on this title
-                return 0;
+                samples++;
+                var a = tagged[x, y];
+                var b = plain[x, y];
+                if (Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) > 60)
+                {
+                    changed++;
+                }
             }
         }
 
-        // btttr.cc's tags are a slim strip at the top: anything taller is the two posters simply being different
-        // (a different crop, or a letterboxed poster whose filled bars match the tag's colour), not a tag
-        return bottom > h * 0.12 ? 0 : bottom;
+        if (changed < samples * 0.03)
+        {
+            return 0;
+        }
+
+        // btttr.cc's tags are always the same height (70 px on a 750 px poster); a dark tag over dark art can
+        // look taller than it is
+        return Math.Min(bottom, (int)Math.Round(h * 70f / 750f));
     }
 
     private static List<Part> BuildParts(QualityInfo q, float s, Image<Rgba32> poster, BadgeStyle style)

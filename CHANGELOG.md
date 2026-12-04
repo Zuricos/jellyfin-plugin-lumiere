@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Why no poster**: "no poster found" on the status card now opens the list of those titles with the reason for each (no TMDb/IMDb id, no artwork on TMDb, btttr.cc has none...), and each one is logged (#6).
 
 ### Fixed
-- btttr.cc style: badges could land about a third of the way down some posters, when a letterboxed poster was mistaken for a trend tag (#4).
+- btttr.cc style: badges sometimes covered the trend tag ("À Binger" on This Is Us) or landed a third of the way down the poster. The tag is now found from its shape, so the badges always sit just under it, or at the top when there's none (#4, #5).
 
 ## [1.1.49] - 2026-12-04
 
