@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.55] - 2026-12-04
+
 ### Added
 - **IMAX badge**: IMAX versions get an IMAX mark next to the HDR / resolution badges, in all three badge styles. It comes from "IMAX" in the file, folder or version name (e.g. `Dune (2021) {edition-IMAX}`), since Jellyfin has no IMAX field. Requested by @kushal10 in #7, thank you!
 
