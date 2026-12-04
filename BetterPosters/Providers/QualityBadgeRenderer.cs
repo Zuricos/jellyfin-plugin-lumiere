@@ -125,16 +125,35 @@ public static class QualityBadgeRenderer
                 new PointF(0, top + rowHeight + (1 * s)),
                 GradientRepetitionMode.None,
                 new ColorStop(0f, Color.FromRgb(255, 255, 255)),
-                new ColorStop(0.42f, Color.FromRgb(232, 232, 232)),
-                new ColorStop(0.5f, Color.FromRgb(150, 152, 156)),
-                new ColorStop(0.72f, Color.FromRgb(214, 216, 220)),
-                new ColorStop(1f, Color.FromRgb(255, 255, 255)))
+                new ColorStop(0.4f, Color.FromRgb(222, 224, 228)),
+                new ColorStop(0.5f, Color.FromRgb(120, 124, 130)),
+                new ColorStop(0.7f, Color.FromRgb(196, 200, 206)),
+                new ColorStop(1f, Color.FromRgb(245, 246, 248)))
             : Brushes.Solid(Color.White);
 
         // everything is drawn on its own layer first, so the shadow can be made from it
         using var layer = new Image<Rgba32>(image.Width, (int)Math.Ceiling(top + rowHeight + (16 * s)));
         layer.Mutate(ctx =>
         {
+            // Metallic: a dark edge just under the chrome marks, so they still read on bright artwork
+            if (style == BadgeStyle.Metallic)
+            {
+                var edge = Brushes.Solid(Color.FromRgba(18, 18, 22, 210));
+                var ex = x;
+                foreach (var p in parts)
+                {
+                    if (p is not ChipPart)
+                    {
+                        foreach (var (dx, dy) in new[] { (0f, 0.7f), (-0.35f, 0.35f), (0.35f, 0.35f), (0f, -0.3f) })
+                        {
+                            p.Draw(ctx, ex + (dx * s), centerY + (dy * s), edge);
+                        }
+                    }
+
+                    ex += p.Width + gap;
+                }
+            }
+
             foreach (var p in parts)
             {
                 p.Draw(ctx, x, centerY, ink);
