@@ -7,14 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+A big one: language badges, two new logo language options, and every open GitHub issue sorted. Thanks to everyone who reported things and asked for features, on GitHub and Reddit.
+
 ### Added
-- **Audio & subtitle languages**: an optional row under the badges with the audio languages (speaker) and subtitle languages (CC), read from the file. Pick only the languages you care about (e.g. `en, fr`) and the rest show as +N. Follows the badge style. Off by default.
-- **Original logo language**: a new "Original" choice under Language. Each title gets the logo in its own language (Korean for Parasite, Japanese for anime), English when there's none.
-- **Library language**: a "Library" choice under Language uses each library's own preferred download language, for servers with libraries in different languages (#3).
-- **Why no poster**: "no poster found" on the status card now opens the list of those titles with the reason for each (no TMDb/IMDb id, no artwork on TMDb, btttr.cc has none...), and each one is logged (#6).
+- **Audio & subtitle languages**: an optional row under the badges with the audio languages (speaker) and subtitle languages (CC), read from your files. Turn on **Audio & subtitle languages** under Badges. To show only the languages you care about, type them in **Only these languages** (e.g. `en, fr`) and the rest show as +N. Follows the badge style.
+- **Original logo language**: a new **Original** choice under Language. Each title gets the logo in its own language (Korean for Parasite, Japanese for anime), English when there's none.
+- **Library language**: a new **Library** choice under Language uses each library's own preferred download language, for servers with libraries in different languages. Requested by @razorlikes in #3, thank you!
+- **Why no poster**: "no poster found" on the status card now opens the list of those titles with the reason for each (no TMDb/IMDb id in Jellyfin's metadata, no artwork on TMDb, btttr.cc has none...), and every miss is logged too. Requested by @mathieuletyrant in #6, thanks for the detailed write-up!
 
 ### Fixed
-- btttr.cc style: badges sometimes covered the trend tag ("À Binger" on This Is Us) or landed a third of the way down the poster. The tag is now found from its shape, so the badges always sit just under it, or at the top when there's none (#4, #5).
+- **Badges in the wrong place** (btttr.cc style): badges could land a third of the way down a poster, or sit on top of the trend tag ("À Binger" on This Is Us). btttr.cc sometimes crops the tagged and untagged posters differently, which threw off how the tag was found. It's now found from its shape, so the badges always sit just under it, or at the top when there's none. Reported by @mathieuletyrant in #4 and #5, thank you!
+- **Hiding the banners** (#5): in Studio style they're gone since 1.1.49. In the btttr.cc style, turn off **Trend tags** under Style (btttr.cc only offers all on or all off).
 
 ## [1.1.49] - 2026-12-04
 
