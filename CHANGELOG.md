@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.40] - 2026-12-04
+
 ### Changed
 - Cleaner release notes and plugin catalog history (each version now lists only its own changes). No change to how posters are made.
 
