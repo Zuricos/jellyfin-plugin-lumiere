@@ -68,7 +68,9 @@ public class QualityTests
     [Fact]
     public void DolbyDigital_FromEac3()
     {
-        Assert.Equal("DIGITAL", Q(Video(1920, 1080), Audio("eac3"))!.DolbyAudio);
+        Assert.Equal("DIGITAL+", Q(Video(1920, 1080), Audio("eac3"))!.DolbyAudio);
+        Assert.Equal("DIGITAL", Q(Video(1920, 1080), Audio("ac3"))!.DolbyAudio);
+        Assert.Equal("TRUEHD", Q(Video(1920, 1080), Audio("truehd"))!.DolbyAudio);
         Assert.Null(Q(Video(1920, 1080), Audio("aac"))!.DolbyAudio);
     }
 
@@ -212,6 +214,13 @@ public class QualityTests
             File.WriteAllBytes(
                 Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-3d.jpg"),
                 StudioPosterBuilder.Compose(art, logo, info, q with { ThreeD = true }, styled));
+            var allOn = new BetterPosters.Configuration.PluginConfiguration { EnableAgeRating = true, BadgeStyle = style, EnableChannels = true, EnableEdition = true };
+            File.WriteAllBytes(
+                Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-dts.jpg"),
+                StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("4K", null, true, null) { Dts = "DTS:X", Channels = "7.1", Edition = "EXTENDED EDITION" }, allOn));
+            File.WriteAllBytes(
+                Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-dtsma.jpg"),
+                StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("1080p", null, false, null) { Dts = "DTS-HD MA", Channels = "5.1" }, allOn));
             File.WriteAllBytes(
                 Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-imax.jpg"),
                 StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("4K", "HDR", false, "ATMOS") { Imax = true }, styled));
@@ -248,6 +257,58 @@ public class QualityTests
     public void Imax_FromName(string? path, bool expected)
     {
         Assert.Equal(expected, PosterService.IsImax(path));
+    }
+
+    [Fact]
+    public void Dts_Kinds_AndBestTrack()
+    {
+        MediaStream A(string codec, string? profile, int ch) => new() { Type = MediaStreamType.Audio, Codec = codec, Profile = profile, Channels = ch };
+        QualityInfo Of(params MediaStream[] a) => QualityInfo.FromStreams([new MediaStream { Type = MediaStreamType.Video, Width = 1920, Height = 1080 }, .. a], _ => VideoRangeType.SDR)!;
+
+        var x = Of(A("dts", "DTS-HD MA + DTS:X", 8));
+        Assert.Equal("DTS:X", x.Dts);
+        Assert.Null(x.DolbyAudio);
+        Assert.Equal("7.1", x.Channels);
+        Assert.Equal("DTS-HD MA", Of(A("dts", "DTS-HD MA", 6)).Dts);
+        Assert.Equal("DTS", Of(A("dts", "DTS", 6)).Dts);
+
+        // Atmos beats DTS:X; DTS-HD MA beats Dolby Digital Plus
+        var both = Of(A("truehd", "Dolby TrueHD + Dolby Atmos", 8), A("dts", "DTS-HD MA + DTS:X", 8));
+        Assert.Equal("ATMOS", both.DolbyAudio);
+        Assert.Null(both.Dts);
+        var ma = Of(A("eac3", null, 6), A("dts", "DTS-HD MA", 8));
+        Assert.Equal("DTS-HD MA", ma.Dts);
+        Assert.Null(ma.DolbyAudio);
+        Assert.Equal("7.1", ma.Channels);
+
+        // off in the settings: not drawn
+        var off = x.For(new BetterPosters.Configuration.PluginConfiguration { EnableDts = false });
+        Assert.Null(off.Dts);
+        Assert.Null(off.Channels);   // channels are off by default
+    }
+
+    [Theory]
+    [InlineData("/m/Blade Runner (1982) {edition-Final Cut}/a.mkv", "FINAL CUT")]
+    [InlineData("/m/LOTR (2001) {edition-Extended}/a.mkv", "EXTENDED EDITION")]
+    [InlineData("/m/Dune (2021) {edition-IMAX}/a.mkv", null)]
+    [InlineData("/m/Avatar (2009) {edition-Collector}/a.mkv", "COLLECTOR EDITION")]
+    [InlineData("/m/Aliens.1986.Directors.Cut.1080p.mkv", "DIRECTOR'S CUT")]
+    [InlineData("/m/Kingdom of Heaven (2005)/Kingdom of Heaven - Director's Cut.mkv", "DIRECTOR'S CUT")]
+    [InlineData("/m/Superbad (2007)/Superbad.Unrated.mkv", "UNRATED")]
+    [InlineData("/m/Inception (2010)/Inception.mkv", null)]
+    public void Edition_FromName(string path, string? expected)
+    {
+        Assert.Equal(expected, PosterService.EditionOf(path));
+    }
+
+    [Theory]
+    [InlineData("/m/Uncut Gems (2019)/Uncut Gems (2019).mkv", "Uncut Gems", null)]
+    [InlineData("/m/Uncut Gems (2019)/Uncut.Gems.2019.1080p.mkv", "Uncut Gems", null)]
+    [InlineData("/m/The Final Cut (2004)/The Final Cut.mkv", "The Final Cut", null)]
+    [InlineData("/m/Superbad (2007)/Superbad.2007.Unrated.mkv", "Superbad", "UNRATED")]
+    public void Edition_IgnoresTheTitle(string path, string title, string? expected)
+    {
+        Assert.Equal(expected, PosterService.EditionOf(path, title));
     }
 
     [Fact]

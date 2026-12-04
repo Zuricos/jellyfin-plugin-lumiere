@@ -263,8 +263,20 @@
                         <h2>Badges</h2>
                         <p class="bp-desc">Read from your actual files, the same as Jellyfin's Media Info.</p>
                         <div class="bp-row">
-                            <div class="bp-row-text"><b>Quality badges</b><span>4K / 1440p / 1080p / 720p, HDR / HDR10+ / HLG, Dolby Vision, Dolby Atmos / Digital and 3D. Shows and seasons use their best episodes, collections their best film.</span></div>
+                            <div class="bp-row-text"><b>Quality badges</b><span>4K / 1440p / 1080p / 720p, HDR / HDR10+ / HLG, Dolby Vision, Dolby Atmos / TrueHD / Digital+ / Digital, 3D and IMAX. Shows and seasons use their best episodes, collections their best film.</span></div>
                             <label class="bp-switch"><input type="checkbox" id="EnableQualityTags" /><i></i></label>
+                        </div>
+                        <div class="bp-row">
+                            <div class="bp-row-text"><b>DTS</b><span>DTS:X, DTS-HD MA or DTS, when that's the best audio track.</span></div>
+                            <label class="bp-switch"><input type="checkbox" id="EnableDts" /><i></i></label>
+                        </div>
+                        <div class="bp-row">
+                            <div class="bp-row-text"><b>Channels</b><span>7.1, 5.1, 2.0… next to the audio badge.</span></div>
+                            <label class="bp-switch"><input type="checkbox" id="EnableChannels" /><i></i></label>
+                        </div>
+                        <div class="bp-row">
+                            <div class="bp-row-text"><b>Edition</b><span>"Extended Edition", "Director's Cut"… under the badges, from the file name (e.g. <code>{edition-Extended}</code>).</span></div>
+                            <label class="bp-switch"><input type="checkbox" id="EnableEdition" /><i></i></label>
                         </div>
                         <div class="bp-row">
                             <div class="bp-row-text"><b>Badge style</b><span>Flat is the original look. Metallic: chrome Dolby and HDR with a raised gold chip. Glass: the badges on a frosted glass plate.</span></div>
@@ -320,7 +332,7 @@
                 var page = document.querySelector('#BetterPostersConfigPage');
                 var form = page.querySelector('#BetterPostersConfigForm');
                 var $ = function (id) { return page.querySelector('#' + id); };
-                var CHECKS = ['StudioLogo', 'StudioShowYear', 'EnableTrendTags', 'EnableGenre', 'EnableRating', 'EnableAgeRating', 'EnableQualityTags', 'EnableLanguageBadges', 'ApplyToAllLibraries', 'AutoApplyNewTitles'];
+                var CHECKS = ['StudioLogo', 'StudioShowYear', 'EnableTrendTags', 'EnableGenre', 'EnableRating', 'EnableAgeRating', 'EnableQualityTags', 'EnableDts', 'EnableChannels', 'EnableEdition', 'EnableLanguageBadges', 'ApplyToAllLibraries', 'AutoApplyNewTitles'];
                 var config = null, saved = '', poll = 0;
 
                 function radio(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; }
@@ -344,7 +356,7 @@
                     return c;
                 }
                 function fill(c) {
-                    var def = { StudioLogo: true, StudioShowYear: true, ApplyToAllLibraries: true, AutoApplyNewTitles: true };
+                    var def = { EnableDts: true, StudioLogo: true, StudioShowYear: true, ApplyToAllLibraries: true, AutoApplyNewTitles: true };
                     CHECKS.forEach(function (k) { $(k).checked = c[k] == null ? !!def[k] : !!c[k]; });
                     setRadio('Style', c.Style || 'Studio');
                     setRadio('StudioTopTag', c.StudioTopTag || 'None');

@@ -258,6 +258,22 @@ public class PluginConfiguration : BasePluginConfiguration
     public BadgeStyle BadgeStyle { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether DTS audio (DTS:X, DTS-HD MA, DTS) gets a badge.
+    /// </summary>
+    public bool EnableDts { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the audio's channels (7.1, 5.1...) go next to the audio badge.
+    /// </summary>
+    public bool EnableChannels { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the edition from the file name ("Extended Edition", "Director's Cut")
+    /// goes under the badges.
+    /// </summary>
+    public bool EnableEdition { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether a row of audio and subtitle languages goes under the quality badges.
     /// </summary>
     public bool EnableLanguageBadges { get; set; }

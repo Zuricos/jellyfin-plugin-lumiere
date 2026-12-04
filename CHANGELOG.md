@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **DTS badge**: DTS:X, DTS-HD MA or DTS when that's the best audio track. The best track wins: Atmos, then DTS:X, DTS-HD MA, TrueHD, DTS, Dolby Digital Plus, Dolby Digital. On by default, with its own switch. Requested by @razorlikes in #7, thank you!
+- **Channels**: 7.1, 5.1, 2.0... next to the audio badge, from the best audio track. Off by default.
+- **Edition**: "Extended Edition", "Director's Cut", "Final Cut"... under the badges, from Jellyfin's `{edition-...}` tag or the file name. Off by default.
+
+### Changed
+- Dolby audio is named properly: **TrueHD**, **Digital+** (Dolby Digital Plus) and **Digital** (Dolby Digital) instead of "Digital" for all three. Posters with those tracks are redone on the next run.
+
 ## [1.1.55] - 2026-12-04
 
 ### Added

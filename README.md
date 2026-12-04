@@ -24,7 +24,9 @@ And the badges are true. Poster plugins like [Better Posters](https://github.com
 | Quality badges | btttr.cc's guess from its database | Read from your file |
 | Resolution | From the database, can be wrong | 4K, 1440p, 1080p, 720p, SD |
 | HDR | From the database | HDR, HDR10+, HLG from your file |
-| Dolby | — | Dolby Vision, Atmos, Digital |
+| Dolby | — | Dolby Vision, Atmos, TrueHD, Digital+, Digital |
+| DTS | — | DTS:X, DTS-HD MA, DTS |
+| Channels and edition | — | Optional: 7.1 / 5.1, Extended Edition / Director's Cut |
 | 3D and IMAX | — | From Jellyfin's 3D format and the file name |
 | Audio & subtitle languages | — | Optional, only the languages you pick |
 | Badge styles | — | Flat, Metallic or Glass |
@@ -77,7 +79,7 @@ Copy `BetterPosters.dll` and the `SixLabors.*.dll` files from `out` into a `Lumi
 Everything is under **Dashboard → Plugins → Lumière**:
 
 - **Style:** Studio (clean artwork + logo) or btttr.cc's ready-made posters
-- **Badges:** resolution, HDR, Dolby, 3D and IMAX, in **Flat**, **Metallic** or **Glass** style
+- **Badges:** resolution, HDR, Dolby, DTS, 3D and IMAX, in **Flat**, **Metallic** or **Glass** style. Optional: audio **channels** (7.1, 5.1...) and the **edition** (Extended Edition, Director's Cut...)
 - **Audio & subtitle languages:** an optional row under the badges. List the languages you care about (e.g. `en, fr`) and the rest show as +N
 - **Info line:** year, genre and rating (average, IMDb, TMDB, Rotten Tomatoes, Metacritic, Trakt, Letterboxd or Roger Ebert), age rating
 - **Tags:** trend tags ("Oscar Nominee", "Emmy Winner"...) or a studio / network tag
@@ -87,10 +89,11 @@ Everything is under **Dashboard → Plugins → Lumière**:
 
 The settings page shows a **live preview** of one of your movies that updates as you change options (nothing is saved until you press Save), how many of your titles have Lumière posters, and a live progress card for each run. When a run can't find a poster for some titles, click **no poster found** to see which ones and why.
 
-### Where the 3D and IMAX badges come from
+### Where the 3D, IMAX and edition badges come from
 
 - **3D:** Jellyfin's own 3D format, picked up from tags like `3D`, `HSBS`, `HOU` or `MVC` in the file name, or set by hand in **Edit metadata**.
 - **IMAX:** "IMAX" in the file, folder or version name, e.g. `Dune (2021) {edition-IMAX}` or `Oppenheimer.2023.IMAX.2160p.mkv`. Jellyfin has no IMAX field and the video itself doesn't say, so the name is the only reliable source.
+- **Edition:** Jellyfin's `{edition-...}` tag (`{edition-Extended}` shows **EXTENDED EDITION**), or common names after the year in the file name, like `Aliens.1986.Directors.Cut.mkv`.
 
 ## Help
 

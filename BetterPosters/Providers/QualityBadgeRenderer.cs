@@ -118,12 +118,25 @@ public static class QualityBadgeRenderer
         var rowHeight = 17 * s;
         // no tag: the chip's top edge where btttr.cc puts it (37 px down on a 500 x 750 poster)
         var top = below > 0 ? below + (7 * s) : 12.6f * s;
+
+        // the edition ("EXTENDED EDITION") in small spaced capitals under the row
+        var edition = quality.Edition;
+        var editionFont = Font(700, 5.6f * s);
+        var editionWidth = edition is null ? 0 : Advance(edition, editionFont, 0.3f);
+        if (edition is not null && editionWidth > image.Width - (24 * s))
+        {
+            editionFont = Font(700, 5.6f * s * (image.Width - (24 * s)) / editionWidth);
+            editionWidth = Advance(edition, editionFont, 0.3f);
+        }
+
+        var editionH = edition is null ? 0 : 8.5f * s;
         var centerY = top + (rowHeight / 2f);
         var x = (image.Width - total) / 2f;
 
         if (style == BadgeStyle.Glass)
         {
-            DrawPlate(image, x - (PlatePadX * s), top - (PlatePadY * s), total + (2 * PlatePadX * s), rowHeight + (2 * PlatePadY * s), s);
+            var plateW = Math.Max(total, editionWidth) + (2 * PlatePadX * s);
+            DrawPlate(image, (image.Width - plateW) / 2f, top - (PlatePadY * s), plateW, rowHeight + editionH + (2 * PlatePadY * s), s);
         }
 
         // white marks, or chrome for Metallic (a bright-dark-bright band across the row, like polished metal)
@@ -140,7 +153,9 @@ public static class QualityBadgeRenderer
             : Brushes.Solid(Color.White);
 
         // everything is drawn on its own layer first, so the shadow can be made from it
-        using var layer = new Image<Rgba32>(image.Width, (int)Math.Ceiling(top + rowHeight + (16 * s)));
+        using var layer = new Image<Rgba32>(image.Width, (int)Math.Min(image.Height, Math.Ceiling(top + rowHeight + editionH + (16 * s))));
+        var editionX = (image.Width - editionWidth) / 2f;
+        var editionY = top + rowHeight + (4.6f * s);
         layer.Mutate(ctx =>
         {
             // Metallic: a dark edge just under the chrome marks, so they still read on bright artwork
@@ -160,12 +175,25 @@ public static class QualityBadgeRenderer
 
                     ex += p.Width + gap;
                 }
+
+                if (edition is not null)
+                {
+                    foreach (var (dx, dy) in new[] { (0f, 0.6f), (-0.3f, 0.3f), (0.3f, 0.3f) })
+                    {
+                        DrawText(ctx, edition, editionFont, 0.3f, editionX + (dx * s), editionY + (dy * s), edge);
+                    }
+                }
             }
 
             foreach (var p in parts)
             {
                 p.Draw(ctx, x, centerY, ink);
                 x += p.Width + gap;
+            }
+
+            if (edition is not null)
+            {
+                DrawText(ctx, edition, editionFont, 0.3f, editionX, editionY, ink is SolidBrush ? Brushes.Solid(Color.FromRgba(255, 255, 255, 235)) : ink);
             }
         });
 
@@ -188,7 +216,7 @@ public static class QualityBadgeRenderer
         if (languages is not null)
         {
             // just under the badges (under the glass plate for Glass), at the full size even if the row above shrank
-            var rowBottom = top + rowHeight + (style == BadgeStyle.Glass ? PlatePadY * s : 0);
+            var rowBottom = top + rowHeight + editionH + (style == BadgeStyle.Glass ? PlatePadY * s : 0);
             DrawLanguages(image, languages, rowBottom + (4 * s), image.Width / DesignWidth, style);
         }
     }
@@ -541,6 +569,17 @@ public static class QualityBadgeRenderer
         {
             var sub = string.Join(" · ", new[] { q.DolbyAudio, q.DolbyVision ? "VISION" : null }.Where2());
             parts.Add(new DolbyPart(sub, s));
+        }
+
+        if (q.Dts is not null)
+        {
+            // plain letters in Lumière's font (not DTS's logo)
+            parts.Add(new TextPart(q.Dts, Font(800, 11 * s), 0.03f));
+        }
+
+        if (q.Channels is not null && (q.DolbyAudio is not null || q.Dts is not null || parts.Count > 0))
+        {
+            parts.Add(new TextPart(q.Channels, Font(700, 8 * s), 0.02f));
         }
 
         if (q.Hdr is not null)
