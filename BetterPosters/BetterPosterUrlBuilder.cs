@@ -40,7 +40,8 @@ public static class BetterPosterUrlBuilder
             Uri.EscapeDataString(imdbId));
 
         var queryParameters = new List<KeyValuePair<string, string>>();
-        if (!configuration.EnableTrendTags)
+        // Studio style only uses btttr.cc as a fallback, and its trend-tag switch is hidden there: never tagged
+        if (!configuration.EnableTrendTags || configuration.Style == PosterStyle.Studio)
         {
             queryParameters.Add(new KeyValuePair<string, string>("tag", "none"));
         }

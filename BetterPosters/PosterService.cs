@@ -213,7 +213,7 @@ public sealed class PosterService : IDisposable
             {
                 // with trend tags on, the same poster without the tag shows where the tag is (badges go under it)
                 byte[]? untagged = null;
-                if (cfg.EnableTrendTags)
+                if (cfg.EnableTrendTags && cfg.Style != PosterStyle.Studio)
                 {
                     var plainUrl = url + (url.Contains('?', StringComparison.Ordinal) ? "&" : "?") + "tag=none";
                     using var plain = await client.GetAsync(new Uri(plainUrl), cancellationToken).ConfigureAwait(false);

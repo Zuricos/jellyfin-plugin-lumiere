@@ -10,7 +10,7 @@ public class BetterPosterUrlBuilderTests
     [Fact]
     public void Build_WithDefaultConfiguration_ReturnsDefaultPosterUrl()
     {
-        var configuration = new PluginConfiguration();
+        var configuration = new PluginConfiguration { Style = PosterStyle.BetterPosters };
 
         var url = BetterPosterUrlBuilder.Build(ImdbId, configuration);
 
@@ -44,6 +44,7 @@ public class BetterPosterUrlBuilderTests
     {
         var configuration = new PluginConfiguration
         {
+            Style = PosterStyle.BetterPosters,
             EnableGenre = enableGenre,
             EnableRating = enableRating,
             EnableQualityTags = enableQualityTags,
@@ -60,6 +61,7 @@ public class BetterPosterUrlBuilderTests
     {
         var configuration = new PluginConfiguration
         {
+            Style = PosterStyle.BetterPosters,
             EnableTrendTags = false
         };
 
@@ -90,6 +92,7 @@ public class BetterPosterUrlBuilderTests
     {
         var configuration = new PluginConfiguration
         {
+            Style = PosterStyle.BetterPosters,
             Language = language
         };
 
@@ -110,6 +113,7 @@ public class BetterPosterUrlBuilderTests
     {
         var configuration = new PluginConfiguration
         {
+            Style = PosterStyle.BetterPosters,
             RatingSource = source
         };
 
@@ -123,6 +127,7 @@ public class BetterPosterUrlBuilderTests
     {
         var configuration = new PluginConfiguration
         {
+            Style = PosterStyle.BetterPosters,
             RatingSource = PosterRatingSource.Average
         };
 
@@ -136,6 +141,7 @@ public class BetterPosterUrlBuilderTests
     {
         var configuration = new PluginConfiguration
         {
+            Style = PosterStyle.BetterPosters,
             EnableRating = false,
             RatingSource = PosterRatingSource.Imdb
         };
@@ -150,6 +156,7 @@ public class BetterPosterUrlBuilderTests
     {
         var configuration = new PluginConfiguration
         {
+            Style = PosterStyle.BetterPosters,
             EnableTrendTags = false,
             Language = PosterLanguage.French,
             RatingSource = PosterRatingSource.Tmdb
@@ -158,5 +165,15 @@ public class BetterPosterUrlBuilderTests
         var url = BetterPosterUrlBuilder.Build(ImdbId, configuration);
 
         Assert.Equal("https://btttr.cc/poster/imdb/poster-default/tt0111161.jpg?tag=none&lang=fr&rs=TM", url);
+    }
+
+    [Fact]
+    public void Build_StudioFallback_NeverHasTrendTag()
+    {
+        var configuration = new PluginConfiguration { Style = PosterStyle.Studio, EnableTrendTags = true };
+
+        var url = BetterPosterUrlBuilder.Build(ImdbId, configuration);
+
+        Assert.Equal("https://btttr.cc/poster/imdb/poster-default/tt0111161.jpg?tag=none", url);
     }
 }

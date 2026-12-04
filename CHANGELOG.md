@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Studio style: titles without clean artwork fall back to a btttr.cc poster, and that poster still had btttr.cc's trend tag ("#8 Today"...) even though the trend tag switch is hidden in Studio. The fallback is never tagged now, and those posters are redone on the next run.
+
 ## [1.1.48] - 2026-12-04
 
 ### Added
