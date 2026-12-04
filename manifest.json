@@ -9,6 +9,14 @@
         "imageUrl": "https://raw.githubusercontent.com/ushereats/jellyfin-plugin-lumiere/main/Assets/Catalog.png",
         "versions": [
             {
+                "version": "1.1.58.0",
+                "changelog": "\n### Fixed\n- **Channels** now show for every audio format (FLAC, Opus, AAC, PCM...), not only next to a Dolby or DTS badge. Thanks @razorlikes for #8!",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.58/lumiere_1.1.58.0.zip",
+                "checksum": "743a1d6adff012d33eaa2e522f798f86",
+                "timestamp": "2026-12-04T10:47:03Z"
+            },
+            {
                 "version": "1.1.57.0",
                 "changelog": "\n### Added\n- **DTS badge**: DTS:X, DTS-HD MA or DTS when that's the best audio track. The best track wins: Atmos, then DTS:X, DTS-HD MA, TrueHD, DTS, Dolby Digital Plus, Dolby Digital. On by default, with its own switch. Requested by @razorlikes in #7, thank you!\n- **Channels**: 7.1, 5.1, 2.0... next to the audio badge, from the best audio track. Off by default.\n- **Edition**: \"Extended Edition\", \"Director's Cut\", \"Final Cut\"... under the badges, from Jellyfin's `{edition-...}` tag or the file name. Off by default.\n\n### Changed\n- Dolby audio is named properly: **TrueHD**, **Digital+** (Dolby Digital Plus) and **Digital** (Dolby Digital) instead of \"Digital\" for all three. Posters with those tracks are redone on the next run.",
                 "targetAbi": "12.0.0.0",
@@ -39,14 +47,6 @@
                 "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.49/lumiere_1.1.49.0.zip",
                 "checksum": "29bdbcb95a1985d88ccffcf3085106bd",
                 "timestamp": "2026-12-04T09:21:49Z"
-            },
-            {
-                "version": "1.1.48.0",
-                "changelog": "\n### Added\n- **3D badge**: 3D movies get a 3D chip next to the resolution. It uses Jellyfin's own 3D format (from tags like 3D, HSBS, HOU or MVC in the file name, or set by hand in Edit metadata).\n- **Badge style** setting: Flat (the original look, still the default), Metallic (chrome Dolby and HDR, raised gold chip) and Glass (the badges on a frosted glass plate). The live preview shows it.\n\n### Fixed\n- Servers that had the plugin from before the rename (\"Better Posters (Local Quality Fix)\") kept switching between the old and new version on every restart. The leftover old copy is now removed by itself after one restart.",
-                "targetAbi": "12.0.0.0",
-                "sourceUrl": "https://github.com/ushereats/jellyfin-plugin-lumiere/releases/download/1.1.48/lumiere_1.1.48.0.zip",
-                "checksum": "5556aa47eb528cb225d85cd9af3dfc5c",
-                "timestamp": "2026-12-04T09:07:44Z"
             }
         ]
     }

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.58] - 2026-12-04
+
 ### Fixed
 - **Channels** now show for every audio format (FLAC, Opus, AAC, PCM...), not only next to a Dolby or DTS badge. Thanks @razorlikes for #8!
 
