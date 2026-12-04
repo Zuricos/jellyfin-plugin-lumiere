@@ -573,8 +573,14 @@ public static class QualityBadgeRenderer
 
         if (q.Dts is not null)
         {
-            // plain letters in Lumière's font (not DTS's logo)
-            parts.Add(new TextPart(q.Dts, Font(800, 11 * s), 0.03f));
+            // two lines like the Dolby mark, in Lumière's own font (not DTS's logo)
+            var (word, sub) = q.Dts switch
+            {
+                "DTS:X" => ("DTS:X", "IMMERSIVE"),
+                "DTS-HD MA" => ("DTS-HD", "MASTER AUDIO"),
+                _ => ("DTS", "SURROUND")
+            };
+            parts.Add(new StackPart(word, sub, s));
         }
 
         // any codec: a 5.1 FLAC, Opus or AAC track shows its channels too, just without an audio format badge
@@ -910,6 +916,39 @@ public static class QualityBadgeRenderer
 
         public override void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink)
             => DrawText(ctx, _text, _font, _tracking, x, centerY, ink);
+    }
+
+    // a word with small spaced capitals underneath ("DTS-HD" over "MASTER AUDIO"), the size of the Dolby mark
+    private sealed class StackPart : Part
+    {
+        private readonly string _word;
+        private readonly string _sub;
+        private readonly float _s;
+        private readonly Font _wordFont;
+        private readonly Font _subFont;
+        private readonly float _wordWidth;
+        private readonly float _subWidth;
+
+        public StackPart(string word, string sub, float s)
+        {
+            _word = word;
+            _sub = sub;
+            _s = s;
+            _wordFont = Font(800, 10.8f * s);
+            _subFont = Font(700, 5.5f * s);
+            _wordWidth = Advance(word, _wordFont, 0.01f);
+            _subWidth = Advance(sub, _subFont, 0.22f);
+            Width = Math.Max(_wordWidth, _subWidth);
+        }
+
+        public override void Draw(IImageProcessingContext ctx, float x, float centerY, Brush ink)
+        {
+            var s = _s;
+            var topY = centerY - (3.6f * s);
+            DrawText(ctx, _word, _wordFont, 0.01f, x + ((Width - _wordWidth) / 2f), topY + (0.4f * s), ink);
+            var subInk = ink is SolidBrush ? Brushes.Solid(Color.FromRgba(255, 255, 255, 230)) : ink;
+            DrawText(ctx, _sub, _subFont, 0.22f, x + ((Width - _subWidth) / 2f) + (0.6f * s), topY + (7.6f * s), subInk);
+        }
     }
 
     // the Dolby double-D mark + "Dolby", with ATMOS / VISION in small spaced capitals underneath

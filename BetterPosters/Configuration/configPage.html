@@ -263,16 +263,16 @@
                         <h2>Badges</h2>
                         <p class="bp-desc">Read from your actual files, the same as Jellyfin's Media Info.</p>
                         <div class="bp-row">
-                            <div class="bp-row-text"><b>Quality badges</b><span>4K / 1440p / 1080p / 720p, HDR / HDR10+ / HLG, Dolby Vision, Dolby Atmos / TrueHD / Digital+ / Digital, 3D and IMAX. Shows and seasons use their best episodes, collections their best film.</span></div>
+                            <div class="bp-row-text"><b>Quality badges</b><span>4K / 1440p / 1080p / 720p, HDR / HDR10+ / HLG, Dolby Vision, Dolby Atmos / TrueHD / Digital+ / Digital, DTS:X / DTS-HD MA / DTS, 3D and IMAX. Shows and seasons use their best episodes, collections their best film.</span></div>
                             <label class="bp-switch"><input type="checkbox" id="EnableQualityTags" /><i></i></label>
                         </div>
                         <div class="bp-row">
-                            <div class="bp-row-text"><b>DTS</b><span>DTS:X, DTS-HD MA or DTS, when that's the best audio track.</span></div>
-                            <label class="bp-switch"><input type="checkbox" id="EnableDts" /><i></i></label>
-                        </div>
-                        <div class="bp-row">
-                            <div class="bp-row-text"><b>Channels</b><span>7.1, 5.1, 2.0… next to the audio badge.</span></div>
-                            <label class="bp-switch"><input type="checkbox" id="EnableChannels" /><i></i></label>
+                            <div class="bp-row-text"><b>Channels</b><span>7.1, 5.1, 2.0… next to the audio badge. "When not Dolby or DTS" keeps Atmos and DTS posters clean and shows it for FLAC, AAC, Opus…</span></div>
+                            <select class="bp-select" id="ChannelBadges">
+                                <option value="Off">Off</option>
+                                <option value="OnlyOther">When not Dolby or DTS</option>
+                                <option value="Always">Always</option>
+                            </select>
                         </div>
                         <div class="bp-row">
                             <div class="bp-row-text"><b>Edition</b><span>"Extended Edition", "Director's Cut"… under the badges, from the file name (e.g. <code>{edition-Extended}</code>).</span></div>
@@ -332,7 +332,7 @@
                 var page = document.querySelector('#BetterPostersConfigPage');
                 var form = page.querySelector('#BetterPostersConfigForm');
                 var $ = function (id) { return page.querySelector('#' + id); };
-                var CHECKS = ['StudioLogo', 'StudioShowYear', 'EnableTrendTags', 'EnableGenre', 'EnableRating', 'EnableAgeRating', 'EnableQualityTags', 'EnableDts', 'EnableChannels', 'EnableEdition', 'EnableLanguageBadges', 'ApplyToAllLibraries', 'AutoApplyNewTitles'];
+                var CHECKS = ['StudioLogo', 'StudioShowYear', 'EnableTrendTags', 'EnableGenre', 'EnableRating', 'EnableAgeRating', 'EnableQualityTags', 'EnableEdition', 'EnableLanguageBadges', 'ApplyToAllLibraries', 'AutoApplyNewTitles'];
                 var config = null, saved = '', poll = 0;
 
                 function radio(name) { var r = form.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : null; }
@@ -351,12 +351,14 @@
                     c.RatingSource = $('RatingSource').value;
                     c.Language = $('Language').value;
                     c.BadgeStyle = $('BadgeStyle').value;
+                    c.ChannelBadges = $('ChannelBadges').value;
+                    c.EnableChannels = false;   // 1.1.57's switch: the dropdown replaces it
                     c.BadgeLanguages = $('BadgeLanguages').value.trim();
                     c.TmdbApiKey = $('TmdbApiKey').value.trim();
                     return c;
                 }
                 function fill(c) {
-                    var def = { EnableDts: true, StudioLogo: true, StudioShowYear: true, ApplyToAllLibraries: true, AutoApplyNewTitles: true };
+                    var def = { StudioLogo: true, StudioShowYear: true, ApplyToAllLibraries: true, AutoApplyNewTitles: true };
                     CHECKS.forEach(function (k) { $(k).checked = c[k] == null ? !!def[k] : !!c[k]; });
                     setRadio('Style', c.Style || 'Studio');
                     setRadio('StudioTopTag', c.StudioTopTag || 'None');
@@ -365,6 +367,7 @@
                     $('RatingSource').value = c.RatingSource || 'Average';
                     $('Language').value = c.Language || 'English';
                     $('BadgeStyle').value = c.BadgeStyle || 'Flat';
+                    $('ChannelBadges').value = c.ChannelBadges && c.ChannelBadges !== 'Off' ? c.ChannelBadges : (c.EnableChannels ? 'Always' : 'Off');
                     $('BadgeLanguages').value = c.BadgeLanguages || '';
                     $('TmdbApiKey').value = c.TmdbApiKey || '';
                     style();

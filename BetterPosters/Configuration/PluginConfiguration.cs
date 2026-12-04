@@ -157,6 +157,27 @@ public enum PosterLanguage
 }
 
 /// <summary>
+/// When the audio's channels (7.1, 5.1...) are shown.
+/// </summary>
+public enum ChannelsMode
+{
+    /// <summary>
+    /// Never.
+    /// </summary>
+    Off,
+
+    /// <summary>
+    /// Only when the audio has no Dolby or DTS badge (FLAC, AAC, Opus, PCM...).
+    /// </summary>
+    OnlyOther,
+
+    /// <summary>
+    /// On every poster.
+    /// </summary>
+    Always
+}
+
+/// <summary>
 /// How the quality badges look.
 /// </summary>
 public enum BadgeStyle
@@ -258,14 +279,21 @@ public class PluginConfiguration : BasePluginConfiguration
     public BadgeStyle BadgeStyle { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether DTS audio (DTS:X, DTS-HD MA, DTS) gets a badge.
+    /// Gets or sets when the audio's channels (7.1, 5.1...) go next to the audio badge.
     /// </summary>
-    public bool EnableDts { get; set; } = true;
+    public ChannelsMode ChannelBadges { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the audio's channels (7.1, 5.1...) go next to the audio badge.
+    /// Gets or sets a value indicating whether channels are on (1.1.57's switch, before the dropdown): read as
+    /// "Always" when the dropdown hasn't been set.
     /// </summary>
     public bool EnableChannels { get; set; }
+
+    /// <summary>
+    /// Gets when channels are shown, counting 1.1.57's switch.
+    /// </summary>
+    /// <returns>The mode.</returns>
+    public ChannelsMode ChannelsShown() => ChannelBadges != ChannelsMode.Off ? ChannelBadges : EnableChannels ? ChannelsMode.Always : ChannelsMode.Off;
 
     /// <summary>
     /// Gets or sets a value indicating whether the edition from the file name ("Extended Edition", "Director's Cut")

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **DTS badge** now has two lines like the Dolby mark (DTS:X / IMMERSIVE, DTS-HD / MASTER AUDIO, DTS / SURROUND), so the two sit evenly side by side. It turns on and off with **Quality badges**, like Dolby audio (no separate switch). Suggested by @razorlikes in #8.
+- **Channels** is a dropdown: Off, **When not Dolby or DTS** (shows it for FLAC, AAC, Opus... and keeps Atmos and DTS posters clean) or Always. Suggested by @razorlikes in #8.
+
 ## [1.1.58] - 2026-12-04
 
 ### Fixed

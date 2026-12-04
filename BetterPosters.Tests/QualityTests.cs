@@ -214,7 +214,7 @@ public class QualityTests
             File.WriteAllBytes(
                 Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-3d.jpg"),
                 StudioPosterBuilder.Compose(art, logo, info, q with { ThreeD = true }, styled));
-            var allOn = new BetterPosters.Configuration.PluginConfiguration { EnableAgeRating = true, BadgeStyle = style, EnableChannels = true, EnableEdition = true };
+            var allOn = new BetterPosters.Configuration.PluginConfiguration { EnableAgeRating = true, BadgeStyle = style, ChannelBadges = BetterPosters.Configuration.ChannelsMode.Always, EnableEdition = true };
             File.WriteAllBytes(
                 Path.Combine(outDir, "style-" + style.ToString().ToLowerInvariant() + "-dts.jpg"),
                 StudioPosterBuilder.Compose(art, logo, info, new QualityInfo("4K", null, true, null) { Dts = "DTS:X", Channels = "7.1", Edition = "EXTENDED EDITION" }, allOn));
@@ -287,10 +287,13 @@ public class QualityTests
         Assert.Null(flac.DolbyAudio);
         Assert.Equal("5.1", flac.Channels);
 
-        // off in the settings: not drawn
-        var off = x.For(new BetterPosters.Configuration.PluginConfiguration { EnableDts = false });
-        Assert.Null(off.Dts);
-        Assert.Null(off.Channels);   // channels are off by default
+        // channels: off by default; "only other" skips Dolby / DTS tracks; the old 1.1.57 switch reads as Always
+        Assert.Null(x.For(new BetterPosters.Configuration.PluginConfiguration()).Channels);
+        var other = new BetterPosters.Configuration.PluginConfiguration { ChannelBadges = BetterPosters.Configuration.ChannelsMode.OnlyOther };
+        Assert.Null(x.For(other).Channels);
+        Assert.Equal("5.1", flac.For(other).Channels);
+        Assert.Equal("7.1", x.For(new BetterPosters.Configuration.PluginConfiguration { EnableChannels = true }).Channels);
+        Assert.Equal("DTS:X", x.For(new BetterPosters.Configuration.PluginConfiguration()).Dts);
     }
 
     [Theory]

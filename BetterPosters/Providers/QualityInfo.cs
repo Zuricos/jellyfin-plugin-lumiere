@@ -63,7 +63,7 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
     public bool HasAnything => Resolution is not null || Hdr is not null || DolbyVision || DolbyAudio is not null || ThreeD || Imax || Dts is not null || Channels is not null || Edition is not null;
 
     /// <summary>
-    /// This quality with only the extras the settings have on (DTS, channels, edition).
+    /// This quality with only the extras the settings have on (channels, edition).
     /// </summary>
     /// <param name="config">The settings.</param>
     /// <returns>The quality to draw.</returns>
@@ -72,8 +72,12 @@ public sealed record QualityInfo(string? Resolution, string? Hdr, bool DolbyVisi
         ArgumentNullException.ThrowIfNull(config);
         return this with
         {
-            Dts = config.EnableDts ? Dts : null,
-            Channels = config.EnableChannels ? Channels : null,
+            Channels = config.ChannelsShown() switch
+            {
+                BetterPosters.Configuration.ChannelsMode.Always => Channels,
+                BetterPosters.Configuration.ChannelsMode.OnlyOther when DolbyAudio is null && Dts is null => Channels,
+                _ => null
+            },
             Edition = config.EnableEdition ? Edition : null
         };
     }

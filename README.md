@@ -79,7 +79,7 @@ Copy `BetterPosters.dll` and the `SixLabors.*.dll` files from `out` into a `Lumi
 Everything is under **Dashboard → Plugins → Lumière**:
 
 - **Style:** Studio (clean artwork + logo) or btttr.cc's ready-made posters
-- **Badges:** resolution, HDR, Dolby, DTS, 3D and IMAX, in **Flat**, **Metallic** or **Glass** style. Optional: audio **channels** (7.1, 5.1...) and the **edition** (Extended Edition, Director's Cut...)
+- **Badges:** resolution, HDR, Dolby, DTS, 3D and IMAX, in **Flat**, **Metallic** or **Glass** style. Optional: audio **channels** (7.1, 5.1... always, or only when the audio isn't Dolby or DTS) and the **edition** (Extended Edition, Director's Cut...)
 - **Audio & subtitle languages:** an optional row under the badges. List the languages you care about (e.g. `en, fr`) and the rest show as +N
 - **Info line:** year, genre and rating (average, IMDb, TMDB, Rotten Tomatoes, Metacritic, Trakt, Letterboxd or Roger Ebert), age rating
 - **Tags:** trend tags ("Oscar Nominee", "Emmy Winner"...) or a studio / network tag
